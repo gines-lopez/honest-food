@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menú semanal en déficit</title>
+<meta name="description" content="Generador de menú semanal en déficit calórico con gramos exactos, lista de la compra y objetivos calculados a partir de tus datos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Déficit calórico · Dieta flexible</div>
+  <h1>Menú semanal en déficit</h1>
+  <p>Ajusta tus datos, genera una semana, bloquea lo que te guste y cambia el resto. Todos los ingredientes van pesados y las macros salen de esos gramos. Lo que cuenta es el total del día, no cada comida.</p>
+</header>
+
+<!-- ============ 01 · CALCULADORA ============ -->
+<section id="calc">
+  <h2>01 · Tus números</h2>
+  <div class="calc-grid no-print-keep">
+    <div class="field"><label for="sexo">Sexo</label>
+      <select id="sexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></div>
+    <div class="field"><label for="peso">Peso (kg)</label><input id="peso" type="number" value="96" min="40" max="250" step="0.5"></div>
+    <div class="field"><label for="altura">Altura (cm)</label><input id="altura" type="number" value="175" min="130" max="220"></div>
+    <div class="field"><label for="edad">Edad</label><input id="edad" type="number" value="42" min="16" max="90"></div>
+    <div class="field"><label for="actividad">Actividad</label>
+      <select id="actividad">
+        <option value="1.375">Ligera ×1.375</option>
+        <option value="1.465">Moderada ×1.465</option>
+        <option value="1.55" selected>Activa ×1.55</option>
+        <option value="1.725">Muy activa ×1.725</option>
+      </select></div>
+    <div class="field"><label for="deficit">Déficit (%)</label><input id="deficit" type="number" value="16" min="0" max="30"></div>
+    <div class="field"><label for="pesoObj">Peso objetivo</label><input id="pesoObj" type="number" value="78" min="40" max="200" step="0.5"></div>
+  </div>
+  <div class="targets">
+    <div class="target"><div class="n" id="tKcal">–</div><div class="l">kcal / día</div></div>
+    <div class="target"><div class="n" id="tP">–</div><div class="l">Proteína g</div></div>
+    <div class="target"><div class="n" id="tG">–</div><div class="l">Grasa g</div></div>
+    <div class="target"><div class="n" id="tHC">–</div><div class="l">Hidratos g</div></div>
+  </div>
+  <p class="calc-note" id="calcDetail"></p>
+  <p class="calc-note">Mifflin-St Jeor → TDEE × (1 − déficit). Proteína 2 g/kg de peso objetivo, grasa 0,9 g/kg objetivo, hidratos con lo que queda. Ritmo esperado: 0,4–0,7 kg/semana. Mantén las calorías 3 semanas y ajusta con la media semanal, no con el peso de un día.</p>
+</section>
+
+<!-- ============ 02 · SEMANA ============ -->
+<section id="gen">
+  <h2>02 · Semana</h2>
+  <div class="controls">
+    <button class="btn btn-solid" id="btnGen">Generar semana</button>
+    <button class="btn" id="btnPrint">Imprimir / PDF</button>
+    <label class="chk"><input type="checkbox" id="chkNoRepeat" checked> Sin repetir platos</label>
+    <label class="chk"><input type="checkbox" id="chkBatido" checked> Batido de proteína</label>
+    <label class="chk"><input type="checkbox" id="chkSalsa" checked> Sugerir salsa</label>
+  </div>
+  <p class="save-note no-print">
+    <span id="saveStatus" aria-live="polite">…</span>
+    <button type="button" class="linklike" id="btnForget">Borrar datos guardados</button>
+  </p>
+  <div class="week" id="week"><div class="empty">Pulsa «Generar semana» para crear tu menú.</div></div>
+</section>
+
+<!-- ============ 03 · LISTA DE LA COMPRA ============ -->
+<section id="compra">
+  <h2>03 · Lista de la compra</h2>
+  <div class="controls">
+    <button class="btn" id="btnPrintList">Imprimir lista / PDF</button>
+  </div>
+  <details class="panel" id="shoppingPanel">
+    <summary>Ingredientes de la semana generada</summary>
+    <div class="panel-body" id="shopping"><p class="empty">Genera una semana para ver la lista.</p></div>
+  </details>
+</section>
+
+<!-- ============ 04 · EDITOR DEL RECETARIO ============ -->
+<section id="editor" class="no-print">
+  <h2>04 · Recetario (JSON editable)</h2>
+  <p style="font-size:13px;color:var(--gris);margin-bottom:12px">Cada ingrediente es <code class="mono">{"a": alimento, "g": gramos}</code>. El editor rechaza cualquier ingrediente sin gramos o con un alimento que no esté en la tabla de composición, así que las macros nunca pueden desviarse de lo que hay en el plato. Tus cambios se guardan en este navegador; usa «Copiar recetario» para llevártelos a otro dispositivo.</p>
+  <textarea id="jsonArea" spellcheck="false" aria-label="Editor del recetario"></textarea>
+  <div class="editor-btns">
+    <button class="btn btn-solid" id="btnApply">Aplicar cambios</button>
+    <button class="btn" id="btnCopy">Copiar recetario</button>
+    <button class="btn" id="btnReset">Restaurar original</button>
+  </div>
+  <div class="msg" id="jsonMsg"></div>
+</section>
+
+<!-- ============ 05 · LA TEORÍA ============ -->
+<section class="no-print">
+  <h2>05 · La teoría</h2>
+
+  <details class="panel">
+    <summary>De dónde salen las macros</summary>
+    <div class="panel-body">
+      <p>Ningún plato lleva las calorías escritas a mano. Cada ingrediente declara sus gramos y la app los multiplica por la tabla de composición por 100 g. Si cambias 200 g de pollo por 250, el plato, el día y la lista de la compra se recalculan solos.</p>
+      <p>Los gramos son <strong>en crudo</strong>, que es como se compra y como se pesa antes de cocinar. Las conservas van escurridas y las legumbres de bote, ya cocidas.</p>
+      <p>La tabla usa medias de BEDCA/USDA redondeadas: sirve para planificar, no para una analítica. Un ±5 % en las cifras no cambia nada; la adherencia durante 12 semanas sí.</p>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>Reglas de ajuste semanal</summary>
+    <div class="panel-body">
+      <ol class="pasos">
+        <li>Pésate todos los días al levantarte y calcula la <strong>media semanal</strong>.</li>
+        <li>Mantén las mismas calorías durante <strong>3 semanas</strong>.</li>
+        <li>Si la media baja 0,4–0,8 kg/semana → no cambies nada.</li>
+        <li>Si baja menos de 0,3 kg/semana → resta 150–200 kcal.</li>
+        <li>Si baja más de 1 kg/semana varias semanas → suma 100–150 kcal (adherencia y músculo).</li>
+        <li>Guíate por la media semanal y el perímetro de cintura, nunca por el peso de un solo día.</li>
+      </ol>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>Proteína por 100 g y coste calórico</summary>
+    <div class="panel-body" style="overflow-x:auto">
+      <table id="protTable">
+        <thead><tr><th>Alimento</th><th>Proteína /100 g</th><th>kcal /100 g</th><th>g proteína /100 kcal</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p style="margin-top:10px">La última columna es la que importa en déficit: cuánta proteína te llevas por cada 100 kcal que gastas. Cuanto más alta, más saciedad por caloría.</p>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>Las salsas: raciones, macros y receta</summary>
+    <div class="panel-body" style="overflow-x:auto">
+      <table id="salsaTable">
+        <thead><tr><th>Salsa</th><th>kcal /30 g</th><th>Raciones</th><th>Combina con</th><th>Receta</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p style="margin-top:10px">Prepara 2–3 salsas cada domingo en botes de cristal: aguantan 4–5 días en la nevera. El mismo bowl de pollo, arroz y verduras cambia de país solo con cambiar la salsa, sin apenas mover las macros.</p>
+    </div>
+  </details>
+
+  <details class="panel">
+    <summary>Batch cooking del domingo (90 min)</summary>
+    <div class="panel-body">
+      <p><strong>Filosofía:</strong> no cocines platos, cocina ingredientes.</p>
+      <ol class="pasos">
+        <li><strong>Proteínas (4–5 días):</strong> pollo con limón, ajo y pimentón; pavo con curry, cúrcuma y pimienta; merluza con limón, perejil y ajo. Marinados distintos = sensación de variedad.</li>
+        <li><strong>Hidratos:</strong> patata, arroz y boniato, todo cocido y a la nevera. Pesa en crudo y anota lo que sale.</li>
+        <li><strong>Verduras al horno (200 °C, 30 min):</strong> brócoli, zanahoria, espárragos, calabacín, cebolla, pimientos.</li>
+        <li><strong>Frescas (solo cortar):</strong> espinacas, rúcula, lechuga, tomate cherry, pepino.</li>
+        <li><strong>Toppings:</strong> feta, parmesano, aguacate, semillas, frutos secos, limón, lima.</li>
+      </ol>
+      <p style="margin-top:8px"><strong>Mientras el horno trabaja:</strong> bandeja 1 pollo, bandeja 2 verduras, bandeja 3 patatas; arroz en la olla, boniato al microondas, verduras frescas al corte. Al terminar: 15 táperes (5 de proteína, 5 de hidrato, 5 de verdura) y luego solo combinas.</p>
+      <p><strong>Plantilla del bowl:</strong> base de hidrato + proteína a la plancha o al horno + dos o tres verduras + un topping graso + salsa ligera.</p>
+    </div>
+  </details>
+</section>
+
+</div>
+
+<script src="assets/alimentos.js"></script>
+<script src="assets/recetas.js"></script>
+<script src="assets/almacenamiento.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
