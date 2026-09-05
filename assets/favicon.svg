@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Honest Food. Blanco y negro, y se invierte con el tema del navegador. -->
+  <style>
+    .fondo { fill: #000 }
+    .letras { fill: #fff }
+    @media (prefers-color-scheme: dark) {
+      .fondo { fill: #fff }
+      .letras { fill: #000 }
+    }
+  </style>
+  <rect class="fondo" width="32" height="32"/>
+  <text class="letras" x="15.5" y="24" text-anchor="middle"
+        font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="23" font-weight="700" letter-spacing="-1">HF</text>
+</svg>

@@ -19,12 +19,14 @@ alimentos.js  →  recetas.js  →  almacenamiento.js  →  app.js
 ```
 index.html              Estructura. Solo marcado.
 assets/styles.css       Estilos, incluida la hoja de impresión.
+assets/favicon.svg      Marca «HF» en blanco y negro; se invierte en tema oscuro.
 assets/alimentos.js     Tabla de composición. La fuente de la verdad.
 assets/recetas.js       Platos y salsas: nombre + ingredientes con sus gramos.
 assets/almacenamiento.js  localStorage, aislado del resto.
 assets/app.js           Calculadora, generador, render, lista y editor.
 tools/comprobar.mjs     Valida el recetario y saca las calorías por plato.
 tools/servidor.mjs      Servidor estático de desarrollo.
+.nojekyll               Le dice a GitHub Pages que sirva los ficheros tal cual.
 ```
 
 ## De dónde salen las macros
