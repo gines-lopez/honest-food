@@ -26,6 +26,7 @@ seguir funcionando.
 | Añadir o cambiar recetas | [docs/recetario.md](docs/recetario.md) |
 | Tocar el código | [docs/arquitectura.md](docs/arquitectura.md) |
 | Dar algo por terminado | [docs/pruebas.md](docs/pruebas.md) |
+| Retomar el proyecto o planificar | [docs/fases.md](docs/fases.md) |
 
 Y una restricción que conviene saber ya: el proyecto se abre a doble clic sobre
 `index.html`, así que nada de módulos ES ni de `fetch` a ficheros locales.

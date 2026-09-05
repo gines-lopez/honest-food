@@ -56,7 +56,7 @@ assets/
 tools/
   comprobar.mjs         Valida el recetario y saca las calorías por plato.
   servidor.mjs          Servidor estático para desarrollo. Opcional.
-docs/                   Notas de desarrollo: recetario, arquitectura y pruebas.
+docs/                   Notas de desarrollo: recetario, arquitectura, pruebas y fases.
 ```
 
 Los scripts se cargan como scripts clásicos en ese orden, sin módulos ni
