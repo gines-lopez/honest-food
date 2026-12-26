@@ -12,14 +12,16 @@ la lista de la compra se recalculan solos.
 
 - **Calcula tus objetivos** con Mifflin-St Jeor: kcal, proteína, grasa e hidratos
   a partir de tu peso, altura, edad, actividad y el déficit que elijas.
-- **Genera una semana** de desayuno, comida y cena. Puedes fijar los platos que
-  te gusten y volver a tirar los dados solo con el resto.
+- **Genera una semana** de desayuno, comida y cena, con un batido de proteína
+  opcional. Puedes fijar los platos que te gusten y volver a tirar los dados solo
+  con el resto, o cambiar un plato suelto.
 - **Cuadra el día sola**: si te pasas o te quedas a más de 100 kcal del objetivo,
   ajusta los gramos de hidrato y grasa de la cena —y de la comida, si no basta—
   y te dice qué ha cambiado.
-- **Sugiere una salsa** por comida, con su receta y sus kcal por ración de 30 g.
+- **Sugiere una salsa** por comida, con los gramos de tu ración —30 g, o menos
+  si es densa— y sus kcal ya sumadas al plato y al día.
 - **Monta la lista de la compra** sumando gramos por alimento y agrupando por
-  pasillo del súper, salsas incluidas.
+  pasillo del súper, con los gramos ya ajustados y las salsas incluidas.
 - **Te dice qué cocinar y cuándo**: una tanda el domingo para lunes, martes y
   miércoles y otra el miércoles para jueves y viernes, con el total en crudo, el
   reparto por plato y casillas para tachar.
@@ -44,7 +46,9 @@ Y entra en <http://localhost:4173>. También funciona publicado en GitHub Pages.
 ## Dónde se guardan tus datos
 
 En el `localStorage` de tu navegador, y en ningún otro sitio: no hay servidor,
-ni cuenta, ni nada que salga de tu equipo. El botón **«Borrar datos guardados»**,
+ni cuenta, y tus datos no salen de tu equipo. Lo único que la página pide fuera
+son las tipografías de Google Fonts; sin conexión funciona igual, con las del
+sistema. El botón **«Borrar datos guardados»**,
 bajo los controles de la semana, lo limpia todo. Si abres la página en otro
 navegador u otro dispositivo empiezas de cero — para llevarte tu recetario usa
 «Copiar recetario» en la sección 05 y pégalo allí.
@@ -54,11 +58,12 @@ navegador u otro dispositivo empiezas de cero — para llevarte tu recetario usa
 ```
 index.html              Estructura de la página. Solo marcado.
 assets/
+  favicon.svg           Icono de la pestaña.
   styles.css            Estilos, incluida la hoja de impresión.
   alimentos.js          Tabla de composición por 100 g. La fuente de la verdad.
   recetas.js            Platos y salsas: nombre + ingredientes con sus gramos.
   almacenamiento.js     Guardado en localStorage, aislado del resto.
-  app.js                Calculadora, generador, render, lista y editor.
+  app.js                Calculadora, generador, ajuste del día, compra, cocina y editor.
 tools/
   comprobar.mjs         Valida el recetario y saca las calorías por plato.
   servidor.mjs          Servidor estático para desarrollo. Opcional.
@@ -80,6 +85,9 @@ Hay dos caminos:
 ```bash
 node tools/comprobar.mjs
 ```
+
+El comprobador falla si falta un gramo, si un alimento no existe, si un plato pasa
+de 400 g de patata o boniato o si una comida o cena no tiene nada que ajustar.
 
 Las convenciones del recetario —estilo de los platos, rangos de calorías, cómo
 añadir un alimento nuevo— están en [docs/recetario.md](docs/recetario.md).

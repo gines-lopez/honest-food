@@ -19,6 +19,16 @@ en el plato, entra pesado; también la sal y las especias. Lo defienden
 `validar()` en `assets/app.js` y `tools/comprobar.mjs`, y los dos tienen que
 seguir funcionando.
 
+## Un solo cálculo para todo
+
+- `calcularDia()` da los gramos definitivos de cada día, ya ajustados al objetivo.
+  Semana, compra y batch cooking salen de ahí: no sumes desde la receta en otro
+  sitio.
+- El ajuste del día no se guarda; se recalcula siempre desde la receta.
+- Para refrescar la pantalla, `repintar()`, que pinta las tres vistas a la vez.
+- Si cambia la forma de lo que se guarda, sube `VERSION` en
+  `assets/almacenamiento.js`. La próxima es la **4**: la 3 ya se usó.
+
 ## Antes de tocar nada
 
 | Vas a… | Lee primero |
@@ -27,6 +37,9 @@ seguir funcionando.
 | Tocar el código | [docs/arquitectura.md](docs/arquitectura.md) |
 | Dar algo por terminado | [docs/pruebas.md](docs/pruebas.md) |
 | Retomar el proyecto o planificar | [docs/fases.md](docs/fases.md) |
+
+La app es para **una persona**. La fase de dos personas se probó y se retiró: no
+la retomes sin que se pida.
 
 Y una restricción que conviene saber ya: el proyecto se abre a doble clic sobre
 `index.html`, así que nada de módulos ES ni de `fetch` a ficheros locales.
@@ -37,6 +50,15 @@ Y una restricción que conviene saber ya: el proyecto se abre a doble clic sobre
 node tools/comprobar.mjs     # el recetario cuadra; falla si falta un gramo
 node tools/servidor.mjs      # http://localhost:4173, necesario para probar el guardado
 ```
+
+## Al terminar
+
+Si cambia lo que hace la app, actualiza en el mismo cambio el `README.md` y el
+documento de `docs/` que toque. Las secciones de la página van numeradas y la
+documentación las cita: si mueves una, busca su número.
+
+`.claude/` y `previo/` (versiones antiguas) están en `.gitignore`: son solo
+locales y no se suben.
 
 ## Idioma
 
