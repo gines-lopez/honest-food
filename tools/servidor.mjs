@@ -1,7 +1,8 @@
 /* Servidor estático de desarrollo.
    Uso: node tools/servidor.mjs  →  http://localhost:4173
    Solo hace falta para probar el guardado: en file:// algunos
-   navegadores bloquean localStorage. */
+   navegadores bloquean localStorage. El modo sin conexión solo se activa
+   entrando por http://127.0.0.1:4173 (ver assets/instalacion.js). */
 
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -10,7 +11,8 @@ import { extname, join, normalize } from 'node:path';
 const root = new URL('..', import.meta.url).pathname;
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.svg': 'image/svg+xml'
+  '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.webmanifest': 'application/manifest+json'
 };
 
 http.createServer(async (req, res) => {

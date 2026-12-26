@@ -150,6 +150,9 @@ textarea{width:100%;min-height:320px;font-family:'IBM Plex Mono',monospace;font-
 .save-note .linklike:hover{color:var(--ink)}
 .save-note .linklike:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
 
+/* Táctil: por debajo de 16px, iOS amplía la página al enfocar un campo */
+@media (pointer:coarse){.field input,.field select,textarea{font-size:16px}}
+
 /* ============ IMPRESIÓN ============ */
 .print-only{display:none}
 .print-totals{display:none}

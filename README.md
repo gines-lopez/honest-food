@@ -27,6 +27,7 @@ la lista de la compra se recalculan solos.
   reparto por plato y casillas para tachar.
 - **Imprime en PDF**, en A4 horizontal, el menú (un día por hoja), la lista de la
   compra o el plan de cocina, con el lunes de la semana en el nombre del archivo.
+- **Se instala en el móvil** como una app más y funciona sin conexión.
 - **Recuerda dónde lo dejaste**: perfil, opciones, la semana generada con sus
   bloqueos y las recetas que hayas editado.
 
@@ -43,6 +44,17 @@ node tools/servidor.mjs
 
 Y entra en <http://localhost:4173>. También funciona publicado en GitHub Pages.
 
+## Instalarla en el iPhone o el iPad
+
+1. Abre <https://gines-lopez.github.io/honest-food/> en Safari.
+2. Pulsa **Compartir** y elige **«Añadir a pantalla de inicio»**.
+3. Ábrela una vez con conexión desde el icono. A partir de ahí funciona sin ella.
+
+La app instalada guarda sus datos **aparte de Safari**: empieza de cero, así que
+instálala antes de rellenar nada. Si ya habías editado el recetario, llévatelo con
+«Copiar recetario». Las versiones nuevas se bajan solas al abrirla con conexión y
+se ven la siguiente vez que la abres.
+
 ## Dónde se guardan tus datos
 
 En el `localStorage` de tu navegador, y en ningún otro sitio: no hay servidor,
@@ -57,13 +69,17 @@ navegador u otro dispositivo empiezas de cero — para llevarte tu recetario usa
 
 ```
 index.html              Estructura de la página. Solo marcado.
+manifest.webmanifest    Nombre, colores e iconos de la app instalada.
+sw.js                   Copia de la página para funcionar sin conexión.
 assets/
   favicon.svg           Icono de la pestaña.
+  icono-*.png           Iconos de la app instalada.
   styles.css            Estilos, incluida la hoja de impresión.
   alimentos.js          Tabla de composición por 100 g. La fuente de la verdad.
   recetas.js            Platos y salsas: nombre + ingredientes con sus gramos.
   almacenamiento.js     Guardado en localStorage, aislado del resto.
   app.js                Calculadora, generador, ajuste del día, compra, cocina y editor.
+  instalacion.js        Registra sw.js y explica cómo instalarla en iOS.
 tools/
   comprobar.mjs         Valida el recetario y saca las calorías por plato.
   servidor.mjs          Servidor estático para desarrollo. Opcional.
@@ -86,7 +102,7 @@ Hay dos caminos:
 node tools/comprobar.mjs
 ```
 
-El comprobador falla si falta un gramo, si un alimento no existe, si un plato pasa
+El comprobador falla si a `sw.js` le falta un fichero de la página, si falta un gramo, si un alimento no existe, si un plato pasa
 de 400 g de patata o boniato o si una comida o cena no tiene nada que ajustar.
 
 Las convenciones del recetario —estilo de los platos, rangos de calorías, cómo

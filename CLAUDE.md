@@ -42,7 +42,9 @@ La app es para **una persona**. La fase de dos personas se probó y se retiró: 
 la retomes sin que se pida.
 
 Y una restricción que conviene saber ya: el proyecto se abre a doble clic sobre
-`index.html`, así que nada de módulos ES ni de `fetch` a ficheros locales.
+`index.html`, así que nada de módulos ES ni de `fetch` a ficheros locales. La excepción es `sw.js`, que
+solo actúa servido por HTTP. Si añades un fichero a la página, ponlo también en su
+lista `FICHEROS`.
 
 ## Comandos
 

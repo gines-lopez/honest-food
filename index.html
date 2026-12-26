@@ -6,9 +6,13 @@
 <title>Menú semanal en déficit</title>
 <meta name="description" content="Generador de menú semanal en déficit calórico con gramos exactos, lista de la compra y objetivos calculados a partir de tus datos.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="apple-touch-icon" href="assets/icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Honest Food">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -18,6 +22,7 @@
   <div class="eyebrow">Déficit calórico · Dieta flexible</div>
   <h1>Menú semanal en déficit</h1>
   <p>Ajusta tus datos, genera una semana, bloquea lo que te guste y cambia el resto. Todos los ingredientes van pesados y las macros salen de esos gramos. Lo que cuenta es el total del día, no cada comida.</p>
+  <p id="notaInstalar" hidden><strong>Llévala como app:</strong> pulsa Compartir en el navegador y elige «Añadir a pantalla de inicio». Funciona sin conexión y guarda sus datos aparte, así que mejor instálala antes de rellenar nada.</p>
 </header>
 
 <!-- ============ 01 · CALCULADORA ============ -->
@@ -173,5 +178,6 @@
 <script src="assets/recetas.js"></script>
 <script src="assets/almacenamiento.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/instalacion.js"></script>
 </body>
 </html>

@@ -4,7 +4,8 @@
 
    Falla si algún ingrediente no lleva gramos exactos o usa un alimento
    que no está en la tabla, y avisa si un plato se sale del rango de
-   calorías previsto. Pásalo siempre que toques assets/recetas.js. */
+   calorías previsto. También falla si a sw.js le falta un fichero de la
+   página. Pásalo siempre que toques assets/recetas.js o añadas ficheros. */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -111,6 +112,23 @@ const dia = medias.desayunos + medias.comidas + medias.cenas + batido.kcal;
 console.log(`\nDía medio: ${Math.round(dia)} kcal`);
 if (dia < RANGO_DIA[0] || dia > RANGO_DIA[1]) {
   avisos.push(`el día medio (${Math.round(dia)} kcal) se sale de ${RANGO_DIA.join('–')} kcal.`);
+}
+
+/* Sin conexión solo existe lo que guarda sw.js: tiene que estar todo lo que
+   piden la página y el manifiesto, y no puede sobrar nada que no exista, porque
+   un solo 404 impide que se guarde el resto. */
+const leer = f => fs.readFileSync(path.join(raiz, f), 'utf8');
+const lista = leer('sw.js').match(/const FICHEROS = \[([^\]]*)\]/);
+const guardados = lista ? [...lista[1].matchAll(/'([^']+)'/g)].map(m => m[1]) : [];
+const pedidos = [
+  ...[...leer('index.html').matchAll(/<(?:link|script)[^>]*(?:href|src)="(?!https?:)([^"]+)"/g)].map(m => m[1]),
+  ...JSON.parse(leer('manifest.webmanifest')).icons.map(i => i.src)
+];
+for (const f of new Set(pedidos)) {
+  if (!guardados.includes(f)) errores.push(`sw.js: falta "${f}" en FICHEROS; no funcionaría sin conexión.`);
+}
+for (const f of guardados) {
+  if (!fs.existsSync(path.join(raiz, f))) errores.push(`sw.js: "${f}" no existe.`);
 }
 
 if (avisos.length) console.log('\nAvisos:\n' + avisos.map(a => `  · ${a}`).join('\n'));

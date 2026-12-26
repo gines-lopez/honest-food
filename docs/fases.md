@@ -103,7 +103,8 @@ entera de si está funcionando.
 ## Fase 5 — Llevarse el plan
 
 Exportar e importar recetario y perfiles a fichero, que hoy solo hay
-portapapeles, y publicar la página en GitHub Pages.
+portapapeles. La página ya está publicada en GitHub Pages y se puede instalar en
+el móvil.
 
 ## Pendientes sueltos
 

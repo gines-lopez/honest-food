@@ -51,6 +51,16 @@ Ese es el comportamiento correcto, pero entonces no estás probando nada.
 - Cambiar el peso actualiza a la vez semana, compra y cocina.
 - «Imprimir plan»: solo el plan, en una hoja A4 horizontal con una columna por tanda.
 
+## Al tocar la instalación o `sw.js`
+
+En <http://127.0.0.1:4173>, que en `localhost` no se activa:
+
+- Abrir, parar el servidor y recargar: la página sale entera, con su semana.
+- Cambiar un fichero y recargar dos veces: la primera sale lo viejo; la segunda, lo nuevo.
+- En un iPhone, con la página publicada: la nota de instalación se ve en Safari y
+  no en la app instalada, que abre sin barras del navegador y en modo avión.
+- Imprimir desde la app instalada: el menú, la lista y el plan.
+
 ## Al tocar el editor del recetario
 
 Debe rechazar, con mensaje claro: un ingrediente sin `g`, con `g` a cero, con `g`

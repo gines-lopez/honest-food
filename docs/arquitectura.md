@@ -7,23 +7,28 @@ El proyecto se abre a doble clic sobre `index.html`. Eso prohíbe módulos ES y
 clásicos y se comunican por variables globales, cargados en este orden:
 
 ```
-alimentos.js  →  recetas.js  →  almacenamiento.js  →  app.js
+alimentos.js  →  recetas.js  →  almacenamiento.js  →  app.js  →  instalacion.js
 ```
 
 `alimentos.js` define `ALIMENTOS` (tabla de composición por 100 g),
 `recetas.js` define `RECETAS`, `almacenamiento.js` define `Almacen`.
-`app.js` es el único que toca el DOM.
+`app.js` es el único que toca el DOM, salvo la nota de instalación, que la enseña
+`instalacion.js`.
 
 ## Ficheros
 
 ```
 index.html              Estructura. Solo marcado.
+manifest.webmanifest    Nombre, colores e iconos de la app instalada.
+sw.js                   Service worker: la copia para funcionar sin conexión.
 assets/styles.css       Estilos, incluida la hoja de impresión.
 assets/favicon.svg      Marca «HF» en blanco y negro; se invierte en tema oscuro.
+assets/icono-*.png      La misma marca a sangre, sin transparencia: iOS redondea.
 assets/alimentos.js     Tabla de composición. La fuente de la verdad.
 assets/recetas.js       Platos y salsas: nombre + ingredientes con sus gramos.
 assets/almacenamiento.js  localStorage, aislado del resto.
 assets/app.js           Calculadora, generador, render, lista y editor.
+assets/instalacion.js   Registro de sw.js y nota de instalación en iOS.
 tools/comprobar.mjs     Valida el recetario y saca las calorías por plato.
 tools/servidor.mjs      Servidor estático de desarrollo.
 .nojekyll               Le dice a GitHub Pages que sirva los ficheros tal cual.
@@ -82,6 +87,20 @@ solo una, dejan de contar lo mismo.
 (`nombrePdf()`). `afterprint` lo deshace todo. Los tamaños de letra de
 `@media print` están medidos para que cada día, la lista y el plan quepan en una
 hoja: si los subes, comprueba que no desborden.
+
+## Instalación y uso sin conexión
+
+`sw.js` sirve siempre la copia guardada, y la página, ya cargada, le pide que la
+refresque. Lo publicado se ve por tanto **en la segunda apertura**. `addAll()`
+guarda todos los ficheros o ninguno, así que no se mezclan versiones y no hay
+número de versión que subir. Al añadir un fichero a la página hay que ponerlo en
+`FICHEROS`; si falta, `tools/comprobar.mjs` falla.
+
+`instalacion.js` va aparte de `app.js` a propósito: si `app.js` se rompiera, la
+copia rota seguiría pidiendo la versión que la arregla.
+
+En `file://` no hay service worker, y en `localhost` no se registra para no ver
+ficheros viejos al desarrollar. Para probarlo está <http://127.0.0.1:4173>.
 
 ## Persistencia
 
