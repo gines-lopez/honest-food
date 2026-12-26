@@ -42,6 +42,8 @@ Ese es el comportamiento correcto, pero entonces no estás probando nada.
 - El PDF se propone como `menu_`, `lista_` o `batch_` más el lunes de la semana en
   `ddmmaa` (en sábado y domingo, el lunes siguiente), y al cerrar el diálogo la
   pestaña recupera su título.
+- «Exportar JSON» descarga `menu_ddmmaa.json`: las `calorias` de cada día suman el
+  total que enseña su tarjeta, con el batido y la salsa encendidos y apagados.
 
 ## Al tocar el batch cooking
 

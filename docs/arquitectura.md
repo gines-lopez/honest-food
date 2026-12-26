@@ -87,9 +87,16 @@ solo una, dejan de contar lo mismo.
 
 `imprimir('menu' | 'lista' | 'batch')` pone la clase del modo en `body` y cambia
 `document.title`, que es de donde el navegador saca el nombre del PDF
-(`nombrePdf()`). `afterprint` lo deshace todo. Los tamaños de letra de
+(`nombreArchivo()`). `afterprint` lo deshace todo. Los tamaños de letra de
 `@media print` están medidos para que cada día, la lista y el plan quepan en una
 hoja: si los subes, comprueba que no desborden.
+
+## Exportar el menú
+
+`exportarMenu()` descarga `menu_ddmmaa.json`, con el mismo nombre que el PDF. Es una
+lista plana de `{dia, comida, calorias}` que `menuParaExportar()` saca de
+`calcularDia()`. Si hay salsa, va en el nombre (`plato + salsa`) porque sus kcal ya
+están en el plato; el batido es una fila más. Las filas de un día suman su total.
 
 ## Instalación y uso sin conexión
 

@@ -27,6 +27,8 @@ la lista de la compra se recalculan solos.
   reparto por plato y casillas para tachar.
 - **Imprime en PDF**, en A4 horizontal, el menú (un día por hoja), la lista de la
   compra o el plan de cocina, con el lunes de la semana en el nombre del archivo.
+- **Exporta el menú en JSON**: una fila por comida con `dia`, `comida` y `calorias`,
+  salsa y batido incluidos.
 - **Se instala en el móvil** como una app más y funciona sin conexión.
 - **Sigue tu peso**: apuntas el del día, ves la media de cada semana y su cambio, y
   tras tres semanas con las mismas calorías te dice si conviene moverlas. Solo

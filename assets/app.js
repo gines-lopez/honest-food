@@ -1011,10 +1011,47 @@ $('btnCopy').addEventListener('click', async () => {
   }
 });
 
-/* El navegador propone como nombre del PDF el título de la página: menu_281226.
+/* =================== EXPORTAR EL MENÚ ===================
+   Una fila por comida: día, qué se come y sus calorías. Salen de
+   calcularDia(), así que coinciden con la pantalla; la salsa va en el nombre
+   porque sus kcal ya están sumadas al plato. */
+function menuParaExportar() {
+  const { batido } = recetas;
+  return semana.flatMap((dia, d) => {
+    const { comidas } = calcularDia(dia);
+    const filas = TIPOS.map(([clave]) => {
+      const { plato, salsa, m } = comidas[clave];
+      return {
+        dia: DIAS[d],
+        comida: salsa ? `${plato.nombre} + ${salsa.nombre}` : plato.nombre,
+        calorias: m.kcal
+      };
+    });
+    if ($('chkBatido').checked) {
+      filas.push({ dia: DIAS[d], comida: batido.nombre, calorias: macrosDe(batido.ingredientes).kcal });
+    }
+    return filas;
+  });
+}
+
+function exportarMenu() {
+  if (!semana) generarSemana();
+  const texto = JSON.stringify(menuParaExportar(), null, 2);
+  const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = `${nombreArchivo('menu')}.json`;
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  // Con margen: algún navegador lee el fichero después del clic.
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/* Nombre del JSON y del PDF. El navegador propone como nombre del PDF el título de la página: menu_281226.
    La fecha es la del lunes de esta semana; en sábado y domingo, la del
    siguiente, que es la semana que se está preparando. */
-function nombrePdf(documento, hoy = new Date()) {
+function nombreArchivo(documento, hoy = new Date()) {
   const desdeLunes = (hoy.getDay() + 6) % 7;
   const lunes = new Date(hoy.getFullYear(), hoy.getMonth(),
     hoy.getDate() - desdeLunes + (desdeLunes >= 5 ? 7 : 0));
@@ -1030,14 +1067,14 @@ function imprimir(documento) {
   document.body.classList.remove('print-list', 'print-cocina');
   if (MODOS[documento]) document.body.classList.add(MODOS[documento]);
   if (documento === 'lista') $('shoppingPanel').open = true;
-  document.title = nombrePdf(documento);
+  document.title = nombreArchivo(documento);
   window.print();
 }
 
 window.addEventListener('beforeprint', () => {
   abrirDetalles();
   // Con Ctrl/Cmd+P no se pasa por imprimir(): sale el menú.
-  if (document.title === TITULO) document.title = nombrePdf('menu');
+  if (document.title === TITULO) document.title = nombreArchivo('menu');
 });
 window.addEventListener('afterprint', () => {
   restaurarDetalles();
@@ -1046,6 +1083,7 @@ window.addEventListener('afterprint', () => {
 });
 
 $('btnPrint').addEventListener('click', () => imprimir('menu'));
+$('btnJson').addEventListener('click', exportarMenu);
 $('btnPrintList').addEventListener('click', () => imprimir('lista'));
 $('btnPrintCocina').addEventListener('click', () => imprimir('batch'));
 
