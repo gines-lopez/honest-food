@@ -25,6 +25,7 @@ sw.js                   Service worker: la copia para funcionar sin conexión.
 assets/styles.css       Estilos, incluida la hoja de impresión.
 assets/favicon.svg      Marca «HF» en blanco y negro; se invierte en tema oscuro.
 assets/icono-*.png      La misma marca a sangre, sin transparencia: iOS redondea.
+                        Los de 32 y 192 son también el favicon donde no se lee el SVG.
 assets/alimentos.js     Tabla de composición. La fuente de la verdad.
 assets/recetas.js       Platos y salsas: nombre + ingredientes con sus gramos.
 assets/almacenamiento.js  localStorage, aislado del resto.

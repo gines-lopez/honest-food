@@ -16,6 +16,7 @@ const FICHEROS = [
   'manifest.webmanifest',
   'assets/styles.css',
   'assets/favicon.svg',
+  'assets/icono-32.png',
   'assets/icono-180.png',
   'assets/icono-192.png',
   'assets/icono-512.png',
