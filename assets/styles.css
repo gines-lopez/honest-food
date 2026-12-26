@@ -75,6 +75,7 @@ details[open]>summary::before{content:"– "}
 .meal ul,.salsa ul{margin:6px 0 2px 14px;font-size:12.5px;color:var(--gris);list-style:none}
 .meal ul li::before,.salsa ul li::before{content:"· ";color:var(--verde)}
 .macros-line{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gris);margin-top:4px}
+.ajuste{font-size:12px;color:var(--verde);margin-top:4px;line-height:1.45}
 .salsa{margin-top:6px;font-size:12.5px}
 .etiqueta{font-family:'IBM Plex Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--verde);border:1px solid var(--verde);padding:1px 4px;vertical-align:1px}
 .salsa-btns{white-space:nowrap}
@@ -126,6 +127,22 @@ textarea{width:100%;min-height:320px;font-family:'IBM Plex Mono',monospace;font-
 @media(max-width:560px){#shopping ul{columns:1}}
 .empty{color:var(--gris);font-style:italic;padding:24px;text-align:center;border:1px dashed var(--linea)}
 
+/* Batch cooking */
+.nota-cocina{font-size:13px;color:var(--gris);margin-bottom:14px;max-width:720px}
+.tandas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
+.tanda{border:1px solid var(--linea);padding:16px}
+.tanda h3{font-size:16px}
+.tanda h3 span{font-weight:400;color:var(--gris);font-size:13px}
+.tanda h4{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--verde);margin:16px 0 6px}
+.tanda ul{list-style:none;margin:0}
+.tanda li{break-inside:avoid}
+.menu-tanda{font-size:12.5px;color:var(--gris);margin-top:8px!important}
+.tanda label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer;font-size:14px}
+.tanda label input{margin-top:3px;flex-shrink:0}
+.tanda .reparto{display:block;font-size:12px;color:var(--gris);line-height:1.45}
+.tanda input:checked + span .que{text-decoration:line-through;color:var(--gris)}
+.al-dia{font-size:12.5px;color:var(--gris);margin-top:14px}
+
 /* Persistencia */
 .save-note{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:12px;color:var(--gris);margin:-12px 0 20px}
 .save-note .linklike{font-size:12px;color:var(--gris);text-decoration:underline;text-underline-offset:3px;padding:0}
@@ -136,41 +153,60 @@ textarea{width:100%;min-height:320px;font-family:'IBM Plex Mono',monospace;font-
 .print-only{display:none}
 .print-totals{display:none}
 @media print{
-  @page{margin:12mm}
+  @page{size:A4 landscape;margin:8mm}
   body{padding:0;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .no-print,header,#calc,h2,.controls,.meal-btns,.salsa-btns,.salsa-add,.aviso{display:none!important}
   /* Modos de impresión: por defecto la semana; con body.print-list, solo la lista */
   body:not(.print-list) #compra{display:none!important}
   body.print-list #gen{display:none!important}
-  body.print-list #compra h2{display:block!important;margin-bottom:12px}
+  body:not(.print-cocina) #batch{display:none!important}
+  body.print-cocina #gen{display:none!important}
+  /* Una columna por día de cocina; el domingo, más ancha: cocina un día más */
+  body.print-cocina .nota-cocina{display:none}
+  body.print-cocina .tandas{grid-template-columns:1.3fr 1fr;gap:4mm}
+  body.print-cocina .tanda{padding:6px 12px}
+  body.print-cocina .tanda h4{margin:4px 0 0;font-size:10px;line-height:1.4;break-after:avoid}
+  body.print-cocina .tanda label{padding:1px 0;gap:7px;font-size:11px;line-height:1.3}
+  body.print-cocina .tanda label input{margin-top:1px;width:12px;height:12px}
+  /* El reparto va en la misma línea que el alimento, y los alimentos cortos de dos
+     en dos; los largos y las salsas ocupan el ancho entero. Así cabe en una hoja */
+  body.print-cocina .tanda ul:not(.menu-tanda){display:flex;flex-wrap:wrap}
+  body.print-cocina .tanda ul:not(.menu-tanda) li{flex:none;width:fit-content;min-width:50%}
+  body.print-cocina .tanda .reparto{display:inline;margin-left:4px}
+  body.print-cocina .tanda .reparto,body.print-cocina .menu-tanda,body.print-cocina .al-dia{font-size:10px;line-height:1.3}
+  body.print-cocina .menu-tanda{margin-top:4px!important}
+  body.print-cocina .al-dia{margin-top:5px}
+  body.print-list #compra h2{display:block!important;margin-bottom:6px}
   body.print-list details.panel{border:none}
   body.print-list details.panel>summary{display:none}
   body.print-list .panel-body{padding:0}
-  body.print-list #shopping h3{margin:12px 0 6px!important}
-  body.print-list #shopping ul{columns:2;column-gap:32px;font-size:13px;list-style:none}
-  body.print-list #shopping li{margin-bottom:4px}
+  body.print-list #shopping h3{margin:7px 0 2px!important;break-after:avoid}
+  body.print-list #shopping ul{columns:3;column-gap:28px;font-size:12px;line-height:1.35;list-style:none}
+  body.print-list #shopping li{margin-bottom:1px}
   body.print-list #shopping li::before{content:"☐  ";color:var(--ink)}
   .print-only{display:block}
   .wrap{max-width:none;padding:0}
   body{font-size:13px}
   section{margin-top:0}
-  /* Un día entero por hoja */
+  /* Un día por hoja: desayuno, comida y cena en tres columnas; el batido, debajo */
   .week{display:block}
-  .ticket{border:1px solid var(--linea);break-inside:avoid;page-break-inside:avoid;page-break-after:always;break-after:page}
+  .ticket{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--linea);break-inside:avoid;page-break-inside:avoid;page-break-after:always;break-after:page}
   .ticket:last-child{page-break-after:auto;break-after:auto}
-  .week + .ticket{margin-top:0}
-  .ticket-head{padding:12px 16px}
+  .ticket-head,.ticket-foot,.meal-extra{grid-column:1/-1}
+  .meal:not(.meal-extra) + .meal:not(.meal-extra){border-left:1px solid var(--linea)}
+  .meal-extra ul{display:flex;gap:16px}
+  .ticket-head{padding:9px 16px}
   .ticket-head .day{font-size:16px}
   .ticket-head .kcal{font-size:13px}
-  .meal{padding:12px 16px}
+  .meal{padding:9px 16px}
   .meal-name{font-size:15px}
   .macros-line{font-size:12px}
   /* Ingredientes siempre desplegados (el atributo open lo añade JS antes de imprimir) */
   .meal details summary,.salsa details summary{display:none}
-  .meal details ul,.salsa details ul{margin-top:4px;font-size:13px}
+  .meal details ul,.salsa details ul{margin-top:4px;font-size:13px;line-height:1.45}
   .salsa{font-size:13px}
   /* Sin barras de macros; en su lugar, totales en texto */
   .bar-row{display:none!important}
-  .ticket-foot{padding:12px 16px}
+  .ticket-foot{padding:9px 16px}
   .print-totals{display:block!important;font-family:'IBM Plex Mono',monospace;font-size:13px}
 }

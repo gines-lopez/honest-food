@@ -14,11 +14,17 @@ la lista de la compra se recalculan solos.
   a partir de tu peso, altura, edad, actividad y el déficit que elijas.
 - **Genera una semana** de desayuno, comida y cena. Puedes fijar los platos que
   te gusten y volver a tirar los dados solo con el resto.
+- **Cuadra el día sola**: si te pasas o te quedas a más de 100 kcal del objetivo,
+  ajusta los gramos de hidrato y grasa de la cena —y de la comida, si no basta—
+  y te dice qué ha cambiado.
 - **Sugiere una salsa** por comida, con su receta y sus kcal por ración de 30 g.
 - **Monta la lista de la compra** sumando gramos por alimento y agrupando por
   pasillo del súper, salsas incluidas.
-- **Imprime en PDF** el menú (un día por hoja) o solo la lista de la compra,
-  con casillas para ir tachando.
+- **Te dice qué cocinar y cuándo**: una tanda el domingo para lunes, martes y
+  miércoles y otra el miércoles para jueves y viernes, con el total en crudo, el
+  reparto por plato y casillas para tachar.
+- **Imprime en PDF**, en A4 horizontal, el menú (un día por hoja), la lista de la
+  compra o el plan de cocina, con el lunes de la semana en el nombre del archivo.
 - **Recuerda dónde lo dejaste**: perfil, opciones, la semana generada con sus
   bloqueos y las recetas que hayas editado.
 
@@ -41,7 +47,7 @@ En el `localStorage` de tu navegador, y en ningún otro sitio: no hay servidor,
 ni cuenta, ni nada que salga de tu equipo. El botón **«Borrar datos guardados»**,
 bajo los controles de la semana, lo limpia todo. Si abres la página en otro
 navegador u otro dispositivo empiezas de cero — para llevarte tu recetario usa
-«Copiar recetario» en la sección 04 y pégalo allí.
+«Copiar recetario» en la sección 05 y pégalo allí.
 
 ## Estructura
 
@@ -66,7 +72,7 @@ Los scripts se cargan como scripts clásicos en ese orden, sin módulos ni
 
 Hay dos caminos:
 
-- **En la propia página**, sección 04: editas el JSON y pulsas «Aplicar cambios».
+- **En la propia página**, sección 05: editas el JSON y pulsas «Aplicar cambios».
   El editor rechaza cualquier ingrediente sin gramos o con un alimento que no
   esté en la tabla, así que las macros no pueden desviarse de lo que hay en el plato.
 - **En el código**, en `assets/recetas.js`. Después pasa el comprobador:

@@ -41,12 +41,20 @@ const Almacen = (() => {
     timer = setTimeout(() => { guardar(obtenerEstado()); if (alGuardar) alGuardar(); }, 400);
   }
 
+  /* La v3 fue la prueba de dos personas, ya retirada: guardaba listas de
+     perfiles y semanas. Nos quedamos con la primera de cada una. */
+  function deDosPersonas(p) {
+    if (!p || p.v !== 3) return p;
+    const { personas, semanas, modo, ...resto } = p;
+    return { ...resto, v: VERSION, perfil: (personas || [])[0], semana: (semanas || [])[0] };
+  }
+
   function leer() {
     if (!disponible) return null;
     try {
       const crudo = localStorage.getItem(CLAVE);
       if (!crudo) return null;
-      const p = JSON.parse(crudo);
+      const p = deDosPersonas(JSON.parse(crudo));
       // Un formato viejo se descarta entero: mejor empezar limpio que a medias.
       return p && p.v === VERSION ? p : null;
     } catch (e) {

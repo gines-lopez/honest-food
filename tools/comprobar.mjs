@@ -22,8 +22,13 @@ const RANGO_PLATO = [700, 850];   // kcal por plato principal, salsa incluida
 const RANGO_DIA = [2300, 2600];   // kcal del día completo (3 platos + batido)
 const TOPE_TUBERCULO = 400;       // g de patata o boniato: más no cabe en el plato
 const TUBERCULOS = ['patata', 'boniato'];
+const COCINADOS = ['plancha', 'olla', 'horno', 'cortar']; // los grupos del batch cooking
 const errores = [];
 const avisos = [];
+
+for (const [clave, f] of Object.entries(ALIMENTOS)) {
+  if (f.cocina && !COCINADOS.includes(f.cocina)) errores.push(`alimento "${clave}": "cocina: ${f.cocina}" no existe (${COCINADOS.join(', ')}).`);
+}
 
 function macros(ingredientes, donde) {
   const t = { kcal: 0, p: 0, hc: 0, g: 0, peso: 0 };
@@ -74,6 +79,11 @@ for (const clave of ['desayunos', 'comidas', 'cenas']) {
       if (TUBERCULOS.includes(ing && ing.a) && ing.g === TOPE_TUBERCULO && !r.salsaObligatoria) {
         avisos.push(`"${r.nombre}" va al tope de tubérculo: márcalo con salsaObligatoria.`);
       }
+    }
+
+    // La app cuadra el día moviendo los hidratos y grasas de cena y comida.
+    if (clave !== 'desayunos' && !r.ingredientes.some(ing => ALIMENTOS[ing && ing.a]?.ajusta)) {
+      errores.push(`"${r.nombre}": ningún ingrediente con "ajusta"; no podría ajustarse para cuadrar el día.`);
     }
 
     const fuera = total < RANGO_PLATO[0] || total > RANGO_PLATO[1];

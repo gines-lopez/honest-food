@@ -12,7 +12,10 @@ Calculadora de objetivos, generador de semana con platos fijables y salsas,
 lista de la compra por pasillo, impresión en PDF y editor del recetario. Las
 macros se calculan desde los gramos. El estado vive en localStorage.
 
-## Fase 2 — Dos personas ← siguiente
+## Fase 2 — Dos personas (aparcada)
+
+Se llegó a montar y se retiró: la app se queda en una persona. Lo que sigue es
+el diseño, por si se retoma.
 
 **Objetivo.** Que dos personas con objetivos distintos coman del mismo menú.
 Por defecto **conjunto**: se cocina una vez y lo que cambia son los gramos del
@@ -85,7 +88,7 @@ objetivo de la segunda persona baja de ~1.370 kcal, y ahí el plato se queda sin
 volumen por mucho que cuadren las macros. Ese es el caso que justifica el modo
 separado, y hay que avisarlo claro, no esconderlo.
 
-## Fase 3 — Preferencias y exclusiones
+## Fase 3 — Preferencias y exclusiones ← siguiente
 
 Marcar por persona lo que no se come —alergia, manía, «pescado no»— y que el
 generador lo respete. Con dos personas comiendo del mismo plato deja de ser un
@@ -94,7 +97,7 @@ lujo: si uno no come pescado, el modo conjunto necesita saberlo.
 ## Fase 4 — Seguimiento y ajuste
 
 Registrar el peso diario, calcular la media semanal y aplicar las reglas de
-ajuste que la sección 05 ya predica. Hoy la app calcula un objetivo y nunca se
+ajuste que la sección 06 ya predica. Hoy la app calcula un objetivo y nunca se
 entera de si está funcionando.
 
 ## Fase 5 — Llevarse el plan

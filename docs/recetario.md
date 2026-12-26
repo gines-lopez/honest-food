@@ -13,7 +13,7 @@ Los platos siguen el patrón de Honest Greens. Un plato es un **bowl**, no un gu
 
 Ingredientes reconocibles y poco procesados, nada de rebozados ni cremas pesadas.
 Los nombres tienen guasa y van en español: *Pollo Sin Excusas*, *El César se Puso
-Fuerte*, *Merluza Interestelar*. Uno por plato, con mayúsculas de titular.
+Fuerte*, *Atún Interestelar*. Uno por plato, con mayúsculas de titular.
 
 ## Rangos y topes
 
@@ -43,6 +43,10 @@ la declara, se asume 30 g.
    sus valores **por 100 g de producto crudo** (`kcal`, `p`, `hc`, `g`), su
    `nombre` para mostrar y su `seccion`. Añade `ud` (gramos de una pieza) solo si
    comprar por unidades tiene sentido: huevo, plátano, manzana, naranja, kiwi.
+   Si es un hidrato o una grasa, márcalo con `ajusta: true`: son los gramos que
+   la app puede mover en la cena y la comida para cuadrar el día.
+   Si se adelanta en el batch cooking, dile cómo con `cocina`: `plancha`, `olla`,
+   `horno` o `cortar`.
 2. Añade el plato al array que toque de `assets/recetas.js`, con los gramos de
    cada ingrediente.
 3. Ejecuta `node tools/comprobar.mjs` y ajusta las raciones hasta que el plato

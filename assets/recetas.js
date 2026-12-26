@@ -62,14 +62,29 @@ const RECETAS = {
       {a:'pollo',g:200}, {a:'pasta_integral',g:105}, {a:'cherry',g:100},
       {a:'rucula',g:40}, {a:'pesto',g:15}, {a:'parmesano',g:10}, {a:'aove',g:5} ] },
     { nombre:'Costa Mediterránea', salsaObligatoria:true, ingredientes:[
-      {a:'merluza',g:270}, {a:'patata',g:400}, {a:'esparragos',g:100},
-      {a:'calabacin',g:100}, {a:'aceitunas',g:20}, {a:'aove',g:20} ] }
+      {a:'atun',g:168}, {a:'patata',g:400}, {a:'esparragos',g:100},
+      {a:'calabacin',g:100}, {a:'aceitunas',g:30}, {a:'aove',g:20} ] },
+    { nombre:'El Sultán en Déficit', ingredientes:[
+      {a:'pollo',g:200}, {a:'cuscus',g:95}, {a:'calabacin',g:120}, {a:'zanahoria',g:60},
+      {a:'almendras',g:12}, {a:'aove',g:5}, {a:'limon',g:15}, {a:'comino',g:1} ] },
+    { nombre:'Cerdo Zen', ingredientes:[
+      {a:'lomo_cerdo',g:190}, {a:'arroz',g:90}, {a:'pimiento',g:100}, {a:'lombarda',g:80},
+      {a:'sesamo',g:10}, {a:'soja',g:15}, {a:'aove',g:5} ] },
+    { nombre:'Quinoa a la Fuga', ingredientes:[
+      {a:'pollo',g:200}, {a:'quinoa',g:95}, {a:'brocoli',g:120}, {a:'cherry',g:80},
+      {a:'feta',g:40}, {a:'aove',g:5} ] },
+    { nombre:'Ternera Marrakech', ingredientes:[
+      {a:'ternera',g:180}, {a:'cuscus',g:95}, {a:'pimiento_asado',g:80}, {a:'espinacas',g:60},
+      {a:'almendras',g:10}, {a:'aove',g:5}, {a:'limon',g:15}, {a:'comino',g:1} ] },
+    { nombre:'El Lomo de Wall Street', ingredientes:[
+      {a:'lomo_cerdo',g:190}, {a:'pasta_integral',g:95}, {a:'champinon',g:120},
+      {a:'rucula',g:40}, {a:'parmesano',g:15}, {a:'aove',g:6} ] }
   ],
 
   cenas: [
-    { nombre:'Merluza Interestelar', salsaObligatoria:true, ingredientes:[
-      {a:'merluza',g:280}, {a:'patata',g:400}, {a:'esparragos',g:120},
-      {a:'lechuga',g:80}, {a:'aove',g:22} ] },
+    { nombre:'Atún Interestelar', salsaObligatoria:true, ingredientes:[
+      {a:'atun',g:168}, {a:'patata',g:400}, {a:'esparragos',g:120},
+      {a:'lechuga',g:80}, {a:'aove',g:24} ] },
     { nombre:'Pavo Afterwork', ingredientes:[
       {a:'pavo',g:220}, {a:'arroz',g:116}, {a:'verduras_wok',g:200},
       {a:'soja',g:15}, {a:'aove',g:3} ] },
@@ -88,15 +103,30 @@ const RECETAS = {
     { nombre:'Poke del Profesor', ingredientes:[
       {a:'salmon',g:180}, {a:'arroz_sushi',g:60}, {a:'pepino',g:60}, {a:'edamame',g:70},
       {a:'zanahoria',g:50}, {a:'mango',g:60}, {a:'soja',g:15} ] },
-    { nombre:'Merluza Mediterránea', ingredientes:[
-      {a:'merluza',g:240}, {a:'quinoa',g:110}, {a:'tomate',g:100}, {a:'pepino',g:60},
+    { nombre:'Atún Mediterráneo', ingredientes:[
+      {a:'atun',g:168}, {a:'quinoa',g:110}, {a:'tomate',g:100}, {a:'pepino',g:60},
       {a:'cebolla',g:40}, {a:'aceitunas',g:20}, {a:'limon',g:15}, {a:'aove',g:10} ] },
     { nombre:'Wok Antiestrés', ingredientes:[
       {a:'pavo',g:220}, {a:'arroz',g:110}, {a:'verduras_wok',g:200},
       {a:'soja',g:15}, {a:'sesamo',g:8} ] },
     { nombre:'Burger Fit Deluxe', ingredientes:[
       {a:'vacuno_5',g:200}, {a:'pan_brioche',g:90}, {a:'patata',g:265},
-      {a:'lechuga',g:60}, {a:'tomate',g:50} ] }
+      {a:'lechuga',g:60}, {a:'tomate',g:50} ] },
+    { nombre:'Lomo Sapiens', ingredientes:[
+      {a:'lomo_cerdo',g:190}, {a:'quinoa',g:90}, {a:'esparragos',g:120}, {a:'espinacas',g:60},
+      {a:'aguacate',g:50}, {a:'aove',g:4}, {a:'limon',g:15} ] },
+    { nombre:'El Cerdo Viajero', ingredientes:[
+      {a:'lomo_cerdo',g:190}, {a:'cuscus',g:90}, {a:'calabacin',g:120}, {a:'tomate',g:100},
+      {a:'cebolla',g:40}, {a:'aceitunas',g:30}, {a:'aove',g:5}, {a:'pimenton',g:2} ] },
+    { nombre:'Pollo con Flow', ingredientes:[
+      {a:'pollo',g:200}, {a:'arroz',g:90}, {a:'judias_negras',g:80}, {a:'pimiento',g:80},
+      {a:'mango',g:60}, {a:'aguacate',g:35}, {a:'lima',g:10} ] },
+    { nombre:'Pavo Real', ingredientes:[
+      {a:'pavo',g:220}, {a:'quinoa',g:90}, {a:'calabacin',g:120}, {a:'cherry',g:100},
+      {a:'feta',g:30}, {a:'nueces',g:10}, {a:'aove',g:3} ] },
+    { nombre:'Pollo Bollywood', ingredientes:[
+      {a:'pollo',g:200}, {a:'arroz',g:90}, {a:'brocoli',g:120}, {a:'zanahoria',g:60},
+      {a:'mango',g:60}, {a:'yogur_griego',g:60}, {a:'curry',g:3}, {a:'cilantro',g:5}, {a:'aove',g:6} ] }
   ],
 
   /* Las salsas se preparan en bote y se sirven por raciones de 30 g:

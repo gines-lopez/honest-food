@@ -78,9 +78,19 @@
   </details>
 </section>
 
-<!-- ============ 04 · EDITOR DEL RECETARIO ============ -->
+<!-- ============ 04 · BATCH COOKING ============ -->
+<section id="batch">
+  <h2>04 · Batch cooking</h2>
+  <p class="nota-cocina">Dos tandas: el domingo cocinas para lunes, martes y miércoles; el miércoles, para jueves y viernes. Los gramos son en crudo y la suma de la tanda; debajo tienes cuánto va a cada plato. Una vez cocinado, reparte en esa misma proporción. Los desayunos y el fin de semana se hacen al día.</p>
+  <div class="controls">
+    <button class="btn" id="btnPrintCocina">Imprimir plan / PDF</button>
+  </div>
+  <div class="tandas" id="cocina"></div>
+</section>
+
+<!-- ============ 05 · EDITOR DEL RECETARIO ============ -->
 <section id="editor" class="no-print">
-  <h2>04 · Recetario (JSON editable)</h2>
+  <h2>05 · Recetario (JSON editable)</h2>
   <p style="font-size:13px;color:var(--gris);margin-bottom:12px">Cada ingrediente es <code class="mono">{"a": alimento, "g": gramos}</code>. El editor rechaza cualquier ingrediente sin gramos o con un alimento que no esté en la tabla de composición, así que las macros nunca pueden desviarse de lo que hay en el plato. Tus cambios se guardan en este navegador; usa «Copiar recetario» para llevártelos a otro dispositivo.</p>
   <textarea id="jsonArea" spellcheck="false" aria-label="Editor del recetario"></textarea>
   <div class="editor-btns">
@@ -91,9 +101,9 @@
   <div class="msg" id="jsonMsg"></div>
 </section>
 
-<!-- ============ 05 · LA TEORÍA ============ -->
+<!-- ============ 06 · LA TEORÍA ============ -->
 <section class="no-print">
-  <h2>05 · La teoría</h2>
+  <h2>06 · La teoría</h2>
 
   <details class="panel">
     <summary>De dónde salen las macros</summary>
@@ -136,22 +146,22 @@
         <thead><tr><th>Salsa</th><th>kcal /30 g</th><th>Raciones</th><th>Combina con</th><th>Receta</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p style="margin-top:10px">Prepara 2–3 salsas cada domingo en botes de cristal: aguantan 4–5 días en la nevera. El mismo bowl de pollo, arroz y verduras cambia de país solo con cambiar la salsa, sin apenas mover las macros.</p>
+      <p style="margin-top:10px">Prepara las salsas de cada tanda en botes de cristal: aguantan 4–5 días en la nevera. El mismo bowl de pollo, arroz y verduras cambia de país solo con cambiar la salsa, sin apenas mover las macros.</p>
     </div>
   </details>
 
   <details class="panel">
-    <summary>Batch cooking del domingo (90 min)</summary>
+    <summary>Consejos para el batch cooking</summary>
     <div class="panel-body">
       <p><strong>Filosofía:</strong> no cocines platos, cocina ingredientes.</p>
       <ol class="pasos">
-        <li><strong>Proteínas (4–5 días):</strong> pollo con limón, ajo y pimentón; pavo con curry, cúrcuma y pimienta; merluza con limón, perejil y ajo. Marinados distintos = sensación de variedad.</li>
+        <li><strong>Proteínas (máximo 3 días de nevera):</strong> pollo con limón, ajo y pimentón; pavo con curry, cúrcuma y pimienta; ternera con ajo y pimienta. El atún es de lata: se abre y se escurre el mismo día. Marinados distintos = sensación de variedad.</li>
         <li><strong>Hidratos:</strong> patata, arroz y boniato, todo cocido y a la nevera. Pesa en crudo y anota lo que sale.</li>
-        <li><strong>Verduras al horno (200 °C, 30 min):</strong> brócoli, zanahoria, espárragos, calabacín, cebolla, pimientos.</li>
-        <li><strong>Frescas (solo cortar):</strong> espinacas, rúcula, lechuga, tomate cherry, pepino.</li>
+        <li><strong>Verduras al horno (200 °C, 30 min):</strong> brócoli, espárragos, calabacín, champiñones, pimientos.</li>
+        <li><strong>Frescas (solo cortar):</strong> zanahoria, cebolla, espinacas, rúcula, lechuga, tomate cherry, pepino.</li>
         <li><strong>Toppings:</strong> feta, parmesano, aguacate, semillas, frutos secos, limón, lima.</li>
       </ol>
-      <p style="margin-top:8px"><strong>Mientras el horno trabaja:</strong> bandeja 1 pollo, bandeja 2 verduras, bandeja 3 patatas; arroz en la olla, boniato al microondas, verduras frescas al corte. Al terminar: 15 táperes (5 de proteína, 5 de hidrato, 5 de verdura) y luego solo combinas.</p>
+      <p style="margin-top:8px"><strong>Mientras el horno trabaja:</strong> bandeja 1 pollo, bandeja 2 verduras, bandeja 3 patatas; arroz en la olla, boniato al microondas, verduras frescas al corte. Enfría rápido, tapa y a la nevera; luego solo combinas.</p>
       <p><strong>Plantilla del bowl:</strong> base de hidrato + proteína a la plancha o al horno + dos o tres verduras + un topping graso + salsa ligera.</p>
     </div>
   </details>
