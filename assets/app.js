@@ -203,13 +203,16 @@ function fijarPlato(d, clave) {
 }
 
 /* =================== RENDER DE LA SEMANA =================== */
+/* La pista mide lo que sea mayor, el objetivo o lo servido, así que el relleno
+   nunca se sale. Si se pasa más de un 10 %, el exceso va en un tramo aparte. */
 function barra(etiqueta, valor, objetivo) {
-  const pct = Math.min(120, objetivo > 0 ? (valor / objetivo) * 100 : 0);
   const pasado = objetivo > 0 && valor > objetivo * 1.1;
+  const hasta = pasado ? objetivo / valor * 100
+    : objetivo > 0 ? Math.min(100, valor / objetivo * 100) : 0;
   return `<div class="bar-row">
     <span class="lab">${etiqueta}</span>
-    <span class="bar"><i class="${pasado ? 'over' : ''}" style="width:${pct}%"></i></span>
-    <span class="val">${valor} / ${objetivo}</span>
+    <span class="bar"><i style="width:${hasta}%"></i>${pasado ? '<i class="over"></i>' : ''}</span>
+    <span class="val"><b>${valor}</b> / ${objetivo} g</span>
   </div>`;
 }
 
