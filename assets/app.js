@@ -1,6 +1,6 @@
 /* ============================================================
    APLICACIÓN
-   Calculadora de objetivos, generador de la semana, lista de la
+   Calculadora de objetivos, seguimiento del peso, generador de la semana, lista de la
    compra y editor del recetario. Sin dependencias ni build: se
    abre el index.html y funciona.
    ============================================================ */
@@ -29,6 +29,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 let recetas = clonar(RECETAS);
 let semana = null;
 let hechos = new Set(); // lo ya tachado en el batch cooking
+let seguimiento = Seguimiento.vacio(); // pesos, ajuste aceptado y etapa
 let objetivos = { kcal: 2450, p: 160, g: 70, hc: 295 };
 
 /* =================== MACROS ===================
@@ -71,18 +72,24 @@ function porcionSalsa(salsa) {
 const macrosRacion = salsa => ({ ...macrosDe(porcionSalsa(salsa)), racion: salsa.racion || RACION_SALSA });
 
 /* =================== CALCULADORA =================== */
-function calcularObjetivos() {
+/* Gasto y kcal de la fórmula con un peso dado y el resto del perfil. */
+function energia(peso) {
   const sexo = $('sexo').value;
-  const peso = +$('peso').value || 0;
   const altura = +$('altura').value || 0;
   const edad = +$('edad').value || 0;
   const factor = +$('actividad').value;
   const deficit = (+$('deficit').value || 0) / 100;
-  const pesoObj = +$('pesoObj').value || peso;
-
   const bmr = 10 * peso + 6.25 * altura - 5 * edad + (sexo === 'h' ? 5 : -161);
   const tdee = bmr * factor;
-  const kcal = Math.round(tdee * (1 - deficit) / 10) * 10;
+  return { bmr, tdee, kcal: Math.round(tdee * (1 - deficit) / 10) * 10 };
+}
+
+/* Los objetivos son la fórmula más el ajuste que hayas aceptado. */
+function refrescarObjetivos() {
+  const peso = +$('peso').value || 0;
+  const pesoObj = +$('pesoObj').value || peso;
+  const { bmr, tdee, kcal: formula } = energia(peso);
+  const kcal = formula + seguimiento.ajuste;
   const p = Math.round(pesoObj * 2);
   const g = Math.round(pesoObj * 0.9);
   const hc = Math.max(0, Math.round((kcal - p * 4 - g * 9) / 4));
@@ -94,8 +101,272 @@ function calcularObjetivos() {
   $('tHC').textContent = hc;
   $('calcDetail').textContent =
     `BMR ≈ ${Math.round(bmr)} kcal · Gasto total ≈ ${Math.round(tdee)} kcal · Déficit ≈ ${Math.round(tdee - kcal)} kcal/día`;
+  $('ajusteNota').hidden = !seguimiento.ajuste;
+  $('ajusteNota').innerHTML = seguimiento.ajuste
+    ? `Incluye un ajuste por seguimiento de <strong>${conSigno(seguimiento.ajuste)} kcal</strong>. <button type="button" class="linklike" data-accion="quitar-ajuste">Quitar ajuste</button>` : '';
   if (semana) repintar();
+  pintarSeguimiento();
+}
+
+function calcularObjetivos() {
+  refrescarObjetivos();
   guardarPronto();
+}
+
+/* =================== SEGUIMIENTO ===================
+   Las reglas están en seguimiento.js. Aquí se pintan y, solo si pulsas
+   el botón, se aplican. */
+const conSigno = n => `${n < 0 ? '−' : '+'}${coma(Math.abs(n))}`;
+const kg2 = n => n.toFixed(2).replace('.', ',');
+const fechaCorta = f => Seguimiento.aDate(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fechaDia = f => Seguimiento.aDate(f).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fechaLarga = f => Seguimiento.aDate(f).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(',', '');
+const SEMANAS_VISTA = 8;
+
+let propuesta = null;   // lo que ofrece el botón ahora mismo
+let editando = null;    // fecha del registro que se está corrigiendo
+let hoyVisto = Seguimiento.hoy();
+
+/* Con un campo a medio escribir no hay calorías de las que fiarse. */
+const perfilValido = () => ['peso', 'altura', 'edad', 'deficit', 'pesoObj'].every(id => {
+  const { value, min, max } = $(id);
+  return value !== '' && +value >= +min && +value <= +max;
+});
+
+function anotarEtapa() {
+  if (perfilValido()) seguimiento.etapa = Seguimiento.etapaTras(seguimiento.etapa, objetivos.kcal, Seguimiento.hoy());
+}
+
+/* La primera vez, la cuenta empieza hoy: no se sabe desde cuándo comes esto. */
+function prepararSeguimiento() {
+  if (!seguimiento.pesoDesde) seguimiento.pesoDesde = Seguimiento.hoy();
+  refrescarObjetivos();
+  anotarEtapa();
+}
+
+/* Un cambio a mano en la sección 01. Lo que se pudiera deshacer ya no encaja. */
+function cambioAMano(id) {
+  if (!perfilValido()) return;
+  seguimiento.deshacer = null;
+  if (id === 'peso') seguimiento.pesoDesde = Seguimiento.hoy();
+  anotarEtapa();
+  pintarSeguimiento();
+  guardar();
+}
+
+function calcularPropuesta() {
+  const hoy = Seguimiento.hoy();
+  const { pesos, ajuste, etapa, pesoDesde } = seguimiento;
+  const peso = +$('peso').value;
+  const kcal = objetivos.kcal;
+  const ev = Seguimiento.evaluar({
+    pesos, hoy, kcal, desde: etapa.desde, pesoObj: +$('pesoObj').value, bmr: p => energia(p).bmr
+  });
+  const pendiente = Seguimiento.pesoPendiente({ pesos, peso, pesoDesde, hoy });
+  let cambio = null;
+  if (ev.delta) {
+    // El peso se pone al día en el mismo paso: el total es el de la regla.
+    cambio = { peso: ev.media, ajuste: Seguimiento.ajustePara(kcal, ev.delta, energia(ev.media).kcal), kcal: kcal + ev.delta };
+  } else if (pendiente) {
+    cambio = { peso: pendiente.media, ajuste, kcal: energia(pendiente.media).kcal + ajuste };
+  }
+  return { ev, pendiente, cambio };
+}
+
+function textoConsejo(ev) {
+  const ritmo = ev.ritmo === undefined ? '' : ev.ritmo > 0 ? `Bajas ${kg2(ev.ritmo)} kg por semana`
+    : ev.ritmo < 0 ? `Subes ${kg2(-ev.ritmo)} kg por semana` : 'Tu peso no se mueve';
+  const semanas = ev.semanas >= Seguimiento.SEMANAS_DUDA ? 'cinco semanas' : 'tres semanas';
+  switch (ev.estado) {
+    case 'vacio': return ['Apunta tu primer peso', `Al levantarte, todos los días que puedas. Con ${Seguimiento.MIN_PESAJES} pesajes por semana durante 3 semanas se podrá decidir.`];
+    case 'espera': return ['Mantén las calorías', `Llevas ${ev.llevas} de ${Seguimiento.SEMANAS} semanas completas con las mismas calorías. Si sigues pesándote, se podrá decidir el ${fechaLarga(ev.revision)}.`];
+    case 'faltan-datos': return ['Faltan datos para decidir', `${ev.huecos.map(s => `La semana del ${fechaCorta(s.lunes)} tiene ${s.n} pesaje${s.n === 1 ? '' : 's'}`).join('. ')}, y hacen falta ${Seguimiento.MIN_PESAJES}. Mantén las calorías; si sigues pesándote, se podrá decidir el ${fechaLarga(ev.revision)}. Si te pesaste y no lo apuntaste, añádelo con su fecha.`];
+    case 'lento': return [`Resta ${-ev.delta} kcal`, `${ritmo}, por debajo de 0,3.`];
+    case 'algo-lento': return ev.delta
+      ? [`Resta ${-ev.delta} kcal`, `${ritmo} y llevas ${semanas} por debajo de 0,4.`]
+      : ['Espera, todavía sin cambios', `${ritmo}: algo lento, pero tan cerca de 0,4 que puede ser ruido de la báscula. Si a las ${Seguimiento.SEMANAS_DUDA} semanas sigue igual, tocará restar 100 kcal.`];
+    case 'bien': return ['No cambies nada', `${ritmo}, dentro de 0,4–0,8. Funciona.`];
+    case 'algo-rapido': return ev.delta
+      ? [`Suma ${ev.delta} kcal`, `${ritmo} y llevas ${semanas} por encima de 0,8.`]
+      : ['Espera, todavía sin cambios', `${ritmo}: algo rápido. Vigila el hambre y la fuerza. Si a las ${Seguimiento.SEMANAS_DUDA} semanas sigue igual, tocará sumar 100 kcal.`];
+    case 'rapido': return ev.delta
+      ? [`Suma ${ev.delta} kcal`, `${ritmo}, más de 1 dos semanas seguidas. Más despacio conservas mejor el músculo.`]
+      : ['Espera una semana más', `${ritmo} de media, pero solo una de las dos últimas semanas pasa de 1 kg. Puede ser agua.`];
+    case 'objetivo': return ['Has llegado a tu peso objetivo', `Tu media es ${coma(ev.media)} kg. No toca restar más: decide si quieres mantenerte, bajando el déficit en la sección 01, o poner otro objetivo.`];
+    case 'suelo': return ['No conviene restar más', `${ritmo}, pero recortar te dejaría por debajo de tu metabolismo basal. Revisa antes si pesas todo lo que comes, o muévete más.`];
+  }
+  return ['', ''];
+}
+
+function pintarConsejo() {
+  if (!perfilValido() || !seguimiento.etapa) {
+    propuesta = null;
+    $('consejo').innerHTML = '<h3>Revisa tus números</h3><p>Hay un dato vacío o fuera de rango en la sección 01.</p>';
+    return;
+  }
+  const { ev, pendiente, cambio } = calcularPropuesta();
+  propuesta = cambio;
+  const kcal = objetivos.kcal;
+  const [titulo, texto] = textoConsejo(ev);
+  let html = `<h3>${titulo}</h3><p>${texto}</p>`;
+  if (cambio) {
+    const pesoAntes = +$('peso').value;
+    const mueve = cambio.kcal !== kcal;
+    if (ev.delta) {
+      const porPeso = energia(cambio.peso).kcal - energia(pesoAntes).kcal;
+      if (cambio.peso !== pesoAntes) html += `<p>El peso del perfil pasa de ${coma(pesoAntes)} a ${coma(cambio.peso)} kg, tu última media.${porPeso
+        ? ` Eso ya mueve ${conSigno(porPeso)} kcal, y el ajuste pone el resto (${conSigno(ev.delta - porPeso)}): en total, ${conSigno(ev.delta)}.` : ''}</p>`;
+    } else {
+      html += `<p><strong>Conviene actualizar el peso del perfil:</strong> tu media es ${coma(pendiente.media)} kg y el perfil dice ${coma(pesoAntes)}${pendiente.motivo === 'tiempo' ? ', sin tocar desde hace 3 semanas o más' : ''}. ${mueve ? 'Las calorías se mueven solo lo que da la fórmula.' : 'Las calorías no cambian.'}</p>`;
+    }
+    html += `<button type="button" class="btn btn-solid" data-accion="aceptar">${ev.delta ? 'Aceptar' : `Actualizar a ${coma(cambio.peso)} kg`}${mueve ? `: ${kcal} → ${cambio.kcal} kcal` : ''}</button>`;
+    if (mueve) html += `<p class="nota">Recalcula los gramos de la semana, la compra y el plan de cocina.${hechos.size ? ' Ya tienes cosas tachadas en el batch cooking: lo que cambie de cantidad se destachará.' : ''} Mejor antes de comprar y de la tanda del domingo; la propuesta te espera aquí.</p>`;
+  }
+  const d = seguimiento.deshacer;
+  if (d) html += `<p class="nota">Último cambio, el ${fechaCorta(d.fecha)}: ${d.kcalAntes} → ${d.kcalDespues} kcal${d.peso === +$('peso').value ? '' : `, con ${coma(d.peso)} → ${coma(+$('peso').value)} kg`}. <button type="button" class="linklike" data-accion="deshacer">Deshacer</button></p>`;
+  $('consejo').innerHTML = html;
+}
+
+function filaSemana(s, abiertas) {
+  const fin = Seguimiento.sumarDias(s.lunes, 6);
+  return `<details class="sem ${s.valida ? '' : 'floja'}" data-lunes="${s.lunes}"${abiertas.has(s.lunes) ? ' open' : ''}>
+    <summary><span>${fechaCorta(s.lunes)} – ${fechaCorta(fin)}${s.enCurso ? ' · en curso' : ''}</span>
+      <span class="num">${s.n ? `${kg2(s.media)} kg` : '–'}</span>
+      <span class="num">${s.cambio === null ? '–' : s.cambio === 0 ? '0,00' : `${s.cambio < 0 ? '−' : '+'}${kg2(Math.abs(s.cambio))}`}</span>
+      <span class="num">${s.n}/7${s.valida || s.enCurso ? '' : ' · pocos'}</span></summary>
+    ${s.n ? `<ul>${s.dias.map(({ fecha, kg }) => `<li><span class="dia">${fechaDia(fecha)}</span><span class="num">${coma(kg)} kg</span>
+      <button type="button" class="mini" data-accion="corregir" data-fecha="${fecha}" aria-label="Corregir el peso del ${fechaDia(fecha)}">corregir</button>
+      <button type="button" class="mini" data-accion="borrar" data-fecha="${fecha}" aria-label="Borrar el peso del ${fechaDia(fecha)}">borrar</button></li>`).join('')}</ul>`
+      : '<ul><li>Sin pesajes.</li></ul>'}
+  </details>`;
+}
+
+function pintarHistorial() {
+  const cont = $('historial');
+  const abiertas = new Set([...cont.querySelectorAll('.sem[open]')].map(d => d.dataset.lunes));
+  const verAntiguas = !!cont.querySelector('.antiguas[open]');
+  const semanas = Seguimiento.semanas(seguimiento.pesos, Seguimiento.hoy());
+  if (!semanas.length) { cont.innerHTML = ''; return; }
+  const antiguas = semanas.slice(SEMANAS_VISTA).filter(s => s.n);
+  const pintar = l => l.map(s => filaSemana(s, abiertas)).join('');
+  cont.innerHTML = `<div class="sem-cab"><span>Semana</span><span>Media</span><span>Cambio</span><span>Pesajes</span></div>
+    ${pintar(semanas.slice(0, SEMANAS_VISTA))}
+    ${antiguas.length ? `<details class="antiguas"${verAntiguas ? ' open' : ''}><summary>Semanas anteriores (${antiguas.length})</summary>${pintar(antiguas)}</details>` : ''}`;
+}
+
+function pintarSeguimiento() {
+  pintarConsejo();
+  pintarHistorial();
+  $('etapaDesde').value = seguimiento.etapa ? seguimiento.etapa.desde : '';
+}
+
+/* La única puerta por la que el seguimiento cambia peso o calorías, y solo
+   se llega a ella pulsando un botón. */
+function aplicarCambio({ peso, ajuste }) {
+  const { etapa, pesoDesde, ajuste: ajusteAntes } = seguimiento;
+  const pesoAntes = +$('peso').value;
+  const kcalAntes = objetivos.kcal;
+  $('peso').value = peso;
+  seguimiento.ajuste = ajuste;
+  if (peso !== pesoAntes) seguimiento.pesoDesde = Seguimiento.hoy();
+  refrescarObjetivos();
+  anotarEtapa();
+  seguimiento.deshacer = {
+    fecha: Seguimiento.hoy(), peso: pesoAntes, ajuste: ajusteAntes, etapa, pesoDesde,
+    kcalAntes, kcalDespues: objetivos.kcal
+  };
+  pintarSeguimiento();
+  guardar();
+}
+
+function deshacerCambio() {
+  const d = seguimiento.deshacer;
+  if (!d) return;
+  $('peso').value = d.peso;
+  seguimiento.ajuste = d.ajuste;
+  seguimiento.pesoDesde = d.pesoDesde;
+  seguimiento.deshacer = null;
+  refrescarObjetivos();
+  // Si ya has comido días con las otras calorías, la cuenta empieza de nuevo.
+  if (d.fecha === Seguimiento.hoy()) seguimiento.etapa = d.etapa; else anotarEtapa();
+  pintarSeguimiento();
+  guardar();
+}
+
+function quitarAjuste() {
+  const kcal = objetivos.kcal;
+  if (!confirm(`¿Quitar el ajuste de ${conSigno(seguimiento.ajuste)} kcal?\n\nEl objetivo pasa de ${kcal} a ${kcal - seguimiento.ajuste} kcal y se recalculan la semana, la compra y el plan de cocina.`)) return;
+  aplicarCambio({ peso: +$('peso').value, ajuste: 0 });
+}
+
+function mensajePeso(texto, mal) {
+  $('pesoMsg').className = `msg ${mal ? 'err' : 'ok'}`;
+  $('pesoMsg').textContent = texto;
+}
+
+function dejarDeEditar() {
+  editando = null;
+  $('btnPeso').textContent = 'Apuntar';
+  $('btnPesoCancelar').hidden = true;
+  $('pesoFecha').value = Seguimiento.hoy();
+  $('pesoDia').value = '';
+}
+
+function apuntarPeso() {
+  const { pesos } = seguimiento;
+  const fecha = $('pesoFecha').value;
+  const kg = Seguimiento.leerKg($('pesoDia').value);
+  if (!Seguimiento.fechaValida(fecha)) return mensajePeso('✗ Falta la fecha.', true);
+  if (fecha > Seguimiento.hoy()) return mensajePeso('✗ Ese día todavía no ha llegado.', true);
+  if (kg === null) return mensajePeso('✗ Escribe un peso entre 40 y 250 kg, por ejemplo 93,4.', true);
+
+  // Un dedo que se va de tecla estropea la media de toda la semana.
+  const cercano = Object.keys(pesos).filter(f => f !== fecha && f !== editando)
+    .map(f => ({ f, dias: Math.abs(Seguimiento.diasEntre(f, fecha)) }))
+    .sort((a, b) => a.dias - b.dias)[0];
+  if (cercano && cercano.dias <= 14 && Math.abs(pesos[cercano.f] - kg) > 3 &&
+      !confirm(`${coma(kg)} kg está a más de 3 kg de lo que apuntaste el ${fechaDia(cercano.f)} (${coma(pesos[cercano.f])} kg). ¿Es correcto?`)) return;
+
+  const previo = pesos[fecha];
+  if (editando && editando !== fecha) {
+    if (previo !== undefined && !confirm(`El ${fechaDia(fecha)} ya tiene ${coma(previo)} kg. ¿Sustituirlo?`)) return;
+    delete pesos[editando];
+  }
+  pesos[fecha] = kg;
+  dejarDeEditar();
+  pintarSeguimiento();
+  guardar();
+  mensajePeso(`✓ ${fechaDia(fecha)}: ${coma(kg)} kg${previo !== undefined && previo !== kg ? ` (antes, ${coma(previo)})` : ''}.`);
+}
+
+function corregirPeso(fecha) {
+  editando = fecha;
+  $('pesoFecha').value = fecha;
+  $('pesoDia').value = coma(seguimiento.pesos[fecha]);
+  $('btnPeso').textContent = 'Guardar corrección';
+  $('btnPesoCancelar').hidden = false;
+  mensajePeso(`Corrigiendo el ${fechaDia(fecha)}.`);
+  $('pesoDia').focus();
+  $('pesoDia').select();
+}
+
+function borrarPeso(fecha) {
+  if (!confirm(`¿Borrar el peso del ${fechaDia(fecha)} (${coma(seguimiento.pesos[fecha])} kg)?`)) return;
+  delete seguimiento.pesos[fecha];
+  if (editando === fecha) dejarDeEditar();
+  pintarSeguimiento();
+  guardar();
+  mensajePeso(`✓ Borrado el ${fechaDia(fecha)}.`);
+}
+
+function cambiarInicioEtapa() {
+  const fecha = $('etapaDesde').value;
+  if (Seguimiento.fechaValida(fecha) && fecha <= Seguimiento.hoy() && seguimiento.etapa) {
+    seguimiento.etapa = { desde: fecha, kcal: seguimiento.etapa.kcal };
+    if (fecha < seguimiento.pesoDesde) seguimiento.pesoDesde = fecha;
+    guardar();
+  }
+  pintarSeguimiento(); // si no valía, vuelve a la que había
 }
 
 /* =================== GENERADOR =================== */
@@ -591,7 +862,7 @@ function estadoActual() {
   CAMPOS_PERFIL.forEach(id => { perfil[id] = $(id).value; });
   const opciones = {};
   CAMPOS_OPCIONES.forEach(id => { opciones[id] = $(id).checked; });
-  const estado = { perfil, opciones, semana, hechos: [...hechos] };
+  const estado = { perfil, opciones, semana, hechos: [...hechos], seguimiento };
   // El recetario solo va al disco si lo has tocado: así las mejoras del
   // recetario de fábrica llegan a quien no lo ha editado.
   if (JSON.stringify(recetas) !== JSON.stringify(RECETAS)) estado.recetas = recetas;
@@ -612,7 +883,8 @@ function semanaValida(s) {
 function restaurar() {
   const p = Almacen.leer();
   if (!p) return;
-  if (p.recetas && !validar(p.recetas)) recetas = p.recetas;
+  recetas = p.recetas && !validar(p.recetas) ? p.recetas : clonar(RECETAS);
+  seguimiento = Seguimiento.sanear(p.seguimiento);
   if (p.perfil) CAMPOS_PERFIL.forEach(id => {
     if (p.perfil[id] != null && p.perfil[id] !== '') $(id).value = p.perfil[id];
   });
@@ -649,7 +921,45 @@ function restaurarDetalles() {
 }
 
 /* =================== EVENTOS =================== */
-CAMPOS_PERFIL.forEach(id => $(id).addEventListener('input', calcularObjetivos));
+CAMPOS_PERFIL.forEach(id => {
+  $(id).addEventListener('input', calcularObjetivos);
+  // Al terminar de escribir, no en cada tecla: aquí empieza a contar una etapa.
+  $(id).addEventListener('change', () => cambioAMano(id));
+});
+
+$('formPeso').addEventListener('submit', e => { e.preventDefault(); apuntarPeso(); });
+$('btnPesoCancelar').addEventListener('click', () => { dejarDeEditar(); mensajePeso(''); });
+$('etapaDesde').addEventListener('change', cambiarInicioEtapa);
+const ACCIONES = {
+  aceptar: () => propuesta && aplicarCambio(propuesta),
+  deshacer: deshacerCambio,
+  'quitar-ajuste': quitarAjuste,
+  corregir: b => corregirPeso(b.dataset.fecha),
+  borrar: b => borrarPeso(b.dataset.fecha)
+};
+['calc', 'seguimiento'].forEach(id => $(id).addEventListener('click', e => {
+  const boton = e.target.closest('[data-accion]');
+  if (boton) ACCIONES[boton.dataset.accion](boton);
+}));
+
+/* Una pestaña que se queda abierta de un día para otro: la fecha es la de hoy. */
+document.addEventListener('visibilitychange', () => {
+  const hoy = Seguimiento.hoy();
+  if (document.hidden || hoy === hoyVisto) return;
+  if (!editando && $('pesoFecha').value === hoyVisto) $('pesoFecha').value = hoy;
+  hoyVisto = hoy;
+  pintarSeguimiento();
+});
+
+/* Otra pestaña ha guardado: se lee lo suyo, sin volver a guardar. */
+Almacen.alCambiarFuera(() => {
+  const antes = JSON.stringify(recetas);
+  restaurar();
+  if (editando && seguimiento.pesos[editando] === undefined) dejarDeEditar();
+  refrescarObjetivos();
+  if (JSON.stringify(recetas) !== antes) { cargarEditor(); pintarTablas(); }
+  pintarEstadoGuardado();
+});
 
 $('btnGen').addEventListener('click', generarSemana);
 $('chkBatido').addEventListener('change', () => { if (semana) repintar(); guardar(); });
@@ -657,7 +967,7 @@ $('chkSalsa').addEventListener('change', () => { if (semana) repintar(); guardar
 $('chkNoRepeat').addEventListener('change', guardar);
 
 $('btnForget').addEventListener('click', () => {
-  if (!confirm('¿Borrar los datos guardados en este navegador?\n\nSe pierden tu perfil, la semana generada y las recetas que hayas editado.')) return;
+  if (!confirm('¿Borrar los datos guardados en este navegador?\n\nSe pierden tu perfil, la semana generada, las recetas que hayas editado y TODO tu historial de peso, con los ajustes de calorías aceptados. No se puede deshacer.')) return;
   Almacen.borrar();
   location.reload();
 });
@@ -748,7 +1058,9 @@ $('cocina').addEventListener('change', e => {
 
 /* =================== ARRANQUE =================== */
 restaurar();
+prepararSeguimiento();
 calcularObjetivos();
+dejarDeEditar();
 pintarTablas();
 cargarEditor();
 if (semana) repintar(); else generarSemana();

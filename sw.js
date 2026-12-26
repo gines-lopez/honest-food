@@ -22,6 +22,7 @@ const FICHEROS = [
   'assets/alimentos.js',
   'assets/recetas.js',
   'assets/almacenamiento.js',
+  'assets/seguimiento.js',
   'assets/app.js',
   'assets/instalacion.js'
 ];

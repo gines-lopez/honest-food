@@ -31,7 +31,7 @@
   <div class="calc-grid no-print-keep">
     <div class="field"><label for="sexo">Sexo</label>
       <select id="sexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></div>
-    <div class="field"><label for="peso">Peso (kg)</label><input id="peso" type="number" value="96" min="40" max="250" step="0.5"></div>
+    <div class="field"><label for="peso">Peso (kg)</label><input id="peso" type="number" value="96" min="40" max="250" step="0.1"></div>
     <div class="field"><label for="altura">Altura (cm)</label><input id="altura" type="number" value="175" min="130" max="220"></div>
     <div class="field"><label for="edad">Edad</label><input id="edad" type="number" value="42" min="16" max="90"></div>
     <div class="field"><label for="actividad">Actividad</label>
@@ -51,12 +51,28 @@
     <div class="target"><div class="n" id="tHC">–</div><div class="l">Hidratos g</div></div>
   </div>
   <p class="calc-note" id="calcDetail"></p>
-  <p class="calc-note">Mifflin-St Jeor → TDEE × (1 − déficit). Proteína 2 g/kg de peso objetivo, grasa 0,9 g/kg objetivo, hidratos con lo que queda. Ritmo esperado: 0,4–0,7 kg/semana. Mantén las calorías 3 semanas y ajusta con la media semanal, no con el peso de un día.</p>
+  <p class="calc-note" id="ajusteNota" hidden></p>
+  <p class="calc-note">Mifflin-St Jeor → TDEE × (1 − déficit). Proteína 2 g/kg de peso objetivo, grasa 0,9 g/kg objetivo, hidratos con lo que queda. Ritmo esperado: 0,4–0,8 kg/semana. Mantén las calorías 3 semanas y ajusta con la media semanal, no con el peso de un día: de eso se encarga la sección 02.</p>
 </section>
 
-<!-- ============ 02 · SEMANA ============ -->
+<!-- ============ 02 · SEGUIMIENTO ============ -->
+<section id="seguimiento" class="no-print">
+  <h2>02 · Seguimiento</h2>
+  <form class="peso-form" id="formPeso" novalidate>
+    <div class="field"><label for="pesoFecha">Día</label><input id="pesoFecha" type="date"></div>
+    <div class="field"><label for="pesoDia">Peso (kg)</label><input id="pesoDia" type="text" inputmode="decimal" autocomplete="off" placeholder="93,4"></div>
+    <button class="btn btn-solid" id="btnPeso">Apuntar</button>
+    <button type="button" class="btn" id="btnPesoCancelar" hidden>Cancelar</button>
+  </form>
+  <div class="msg" id="pesoMsg" role="status"></div>
+  <div class="consejo" id="consejo" aria-live="polite"></div>
+  <div id="historial"></div>
+  <p class="calc-note"><label for="etapaDesde">Con estas calorías desde el</label> <input id="etapaDesde" type="date">. Cámbialo si ya llevabas tiempo con ellas. Se reinicia solo cuando el objetivo cambia 50 kcal o más.</p>
+</section>
+
+<!-- ============ 03 · SEMANA ============ -->
 <section id="gen">
-  <h2>02 · Semana</h2>
+  <h2>03 · Semana</h2>
   <div class="controls">
     <button class="btn btn-solid" id="btnGen">Generar semana</button>
     <button class="btn" id="btnPrint">Imprimir / PDF</button>
@@ -71,9 +87,9 @@
   <div class="week" id="week"><div class="empty">Pulsa «Generar semana» para crear tu menú.</div></div>
 </section>
 
-<!-- ============ 03 · LISTA DE LA COMPRA ============ -->
+<!-- ============ 04 · LISTA DE LA COMPRA ============ -->
 <section id="compra">
-  <h2>03 · Lista de la compra</h2>
+  <h2>04 · Lista de la compra</h2>
   <div class="controls">
     <button class="btn" id="btnPrintList">Imprimir lista / PDF</button>
   </div>
@@ -83,9 +99,9 @@
   </details>
 </section>
 
-<!-- ============ 04 · BATCH COOKING ============ -->
+<!-- ============ 05 · BATCH COOKING ============ -->
 <section id="batch">
-  <h2>04 · Batch cooking</h2>
+  <h2>05 · Batch cooking</h2>
   <p class="nota-cocina">Dos tandas: el domingo cocinas para lunes, martes y miércoles; el miércoles, para jueves y viernes. Los gramos son en crudo y la suma de la tanda; debajo tienes cuánto va a cada plato. Una vez cocinado, reparte en esa misma proporción. Los desayunos y el fin de semana se hacen al día.</p>
   <div class="controls">
     <button class="btn" id="btnPrintCocina">Imprimir plan / PDF</button>
@@ -93,9 +109,9 @@
   <div class="tandas" id="cocina"></div>
 </section>
 
-<!-- ============ 05 · EDITOR DEL RECETARIO ============ -->
+<!-- ============ 06 · EDITOR DEL RECETARIO ============ -->
 <section id="editor" class="no-print">
-  <h2>05 · Recetario (JSON editable)</h2>
+  <h2>06 · Recetario (JSON editable)</h2>
   <p style="font-size:13px;color:var(--gris);margin-bottom:12px">Cada ingrediente es <code class="mono">{"a": alimento, "g": gramos}</code>. El editor rechaza cualquier ingrediente sin gramos o con un alimento que no esté en la tabla de composición, así que las macros nunca pueden desviarse de lo que hay en el plato. Tus cambios se guardan en este navegador; usa «Copiar recetario» para llevártelos a otro dispositivo.</p>
   <textarea id="jsonArea" spellcheck="false" aria-label="Editor del recetario"></textarea>
   <div class="editor-btns">
@@ -106,9 +122,9 @@
   <div class="msg" id="jsonMsg"></div>
 </section>
 
-<!-- ============ 06 · LA TEORÍA ============ -->
+<!-- ============ 07 · LA TEORÍA ============ -->
 <section class="no-print">
-  <h2>06 · La teoría</h2>
+  <h2>07 · La teoría</h2>
 
   <details class="panel">
     <summary>De dónde salen las macros</summary>
@@ -128,8 +144,11 @@
         <li>Si la media baja 0,4–0,8 kg/semana → no cambies nada.</li>
         <li>Si baja menos de 0,3 kg/semana → resta 150–200 kcal.</li>
         <li>Si baja más de 1 kg/semana varias semanas → suma 100–150 kcal (adherencia y músculo).</li>
+        <li>Entre 0,3 y 0,4, o entre 0,8 y 1 → espera: la diferencia es demasiado pequeña para fiarse. Si a las <strong>5 semanas</strong> sigue igual, mueve 100 kcal, restando o sumando.</li>
+        <li>Actualiza el peso del perfil cada 3–4 semanas o al bajar 2–3 kg, con la media. Eso ya mueve las calorías: descuéntalo del ajuste.</li>
         <li>Guíate por la media semanal y el perímetro de cintura, nunca por el peso de un solo día.</li>
       </ol>
+      <p style="margin-top:8px">La sección 02 aplica estas reglas a tus pesajes, salvo la cintura, y te propone el cambio. Una semana cuenta si tiene al menos 4 pesajes.</p>
     </div>
   </details>
 
@@ -177,6 +196,7 @@
 <script src="assets/alimentos.js"></script>
 <script src="assets/recetas.js"></script>
 <script src="assets/almacenamiento.js"></script>
+<script src="assets/seguimiento.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/instalacion.js"></script>
 </body>

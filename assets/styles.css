@@ -41,6 +41,32 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--verde);outlin
 .target .l{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);margin-top:6px}
 .calc-note{font-size:12.5px;color:var(--gris);margin-top:14px;max-width:720px}
 
+/* Seguimiento */
+.peso-form{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.peso-form .field{width:140px}
+#pesoMsg:empty{display:none}
+.consejo{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:16px 0;margin:24px 0;font-size:14px}
+.consejo h3{font-size:16px;margin-bottom:4px}
+.consejo p{max-width:720px;margin-bottom:8px}
+.consejo p:last-child{margin-bottom:0}
+.consejo .nota{font-size:12.5px;color:var(--gris)}
+.consejo .btn{margin:4px 0 10px}
+.sem{border-bottom:1px solid var(--linea)}
+.sem summary,.sem-cab{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 1fr 1fr;gap:10px;padding:9px 0;font-size:13px;align-items:baseline}
+.sem summary::before{content:none!important}
+.sem summary span:first-child::before{content:"+ ";color:var(--gris)}
+.sem[open] summary span:first-child::before{content:"– "}
+.sem-cab{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);border-bottom:1px solid var(--ink)}
+.sem.floja summary{color:var(--gris)}
+.sem ul{list-style:none;padding:0 0 10px}
+.sem li{display:flex;gap:12px;align-items:center;font-size:13px;padding:2px 0}
+.sem li .dia{width:92px;color:var(--gris)}
+.sem li .num{width:74px}
+.antiguas>summary{font-size:12.5px;color:var(--gris);padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+.linklike{font-size:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:0}
+.linklike:hover{color:var(--ink)}
+#etapaDesde{border:none;border-bottom:1px solid var(--linea);background:transparent;color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12px}
+
 /* Botones */
 button{cursor:pointer;font-family:'Inter',sans-serif;background:none;border:none;color:var(--ink)}
 .btn{border:1px solid var(--ink);padding:10px 20px;font-size:13px;font-weight:600;letter-spacing:.02em;transition:background .15s,color .15s}
@@ -151,7 +177,7 @@ textarea{width:100%;min-height:320px;font-family:'IBM Plex Mono',monospace;font-
 .save-note .linklike:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
 
 /* Táctil: por debajo de 16px, iOS amplía la página al enfocar un campo */
-@media (pointer:coarse){.field input,.field select,textarea{font-size:16px}}
+@media (pointer:coarse){.field input,.field select,textarea,#etapaDesde{font-size:16px}}
 
 /* ============ IMPRESIÓN ============ */
 .print-only{display:none}

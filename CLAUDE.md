@@ -27,7 +27,9 @@ seguir funcionando.
 - El ajuste del día no se guarda; se recalcula siempre desde la receta.
 - Para refrescar la pantalla, `repintar()`, que pinta las tres vistas a la vez.
 - Si cambia la forma de lo que se guarda, sube `VERSION` en
-  `assets/almacenamiento.js`. La próxima es la **4**: la 3 ya se usó.
+  `assets/almacenamiento.js` y migra desde la anterior. La próxima es la **5**.
+- El seguimiento del peso solo propone. Peso y calorías cambian con un botón, en
+  `aplicarCambio()`, y el peso nuevo ya mueve kcal: no las cuentes dos veces.
 
 ## Antes de tocar nada
 

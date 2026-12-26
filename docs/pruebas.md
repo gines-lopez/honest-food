@@ -1,6 +1,7 @@
 # Pruebas
 
-No hay suite de tests. Hay dos comandos y una lista de comprobación.
+No hay suite de tests. Hay dos comandos y una lista de comprobación. Las reglas del
+seguimiento y la migración del guardado sí se prueban solas, en `comprobar.mjs`.
 
 ## Siempre
 
@@ -60,6 +61,22 @@ En <http://127.0.0.1:4173>, que en `localhost` no se activa:
 - En un iPhone, con la página publicada: la nota de instalación se ve en Safari y
   no en la app instalada, que abre sin barras del navegador y en modo avión.
 - Imprimir desde la app instalada: el menú, la lista y el plan.
+
+## Al tocar el seguimiento
+
+Usa <http://prueba.localhost:4173>: es otro origen, con su propio guardado, y no pisa
+tus datos de `localhost`. Si pruebas en el tuyo, recarga al terminar.
+
+- Escribir el peso y pulsar Intro lo apunta en hoy, con coma o con punto. Una fecha
+  futura o un peso absurdo se rechazan, y uno a más de 3 kg del cercano pregunta.
+- «corregir» y «borrar» cambian la media y la propuesta al momento.
+- Con 5 pesajes por semana durante tres semanas (93,4, 93,2 y 93), el perfil en 96 kg
+  y «Con estas calorías desde» en la primera: propone −150, de 2410 a 2260.
+- Aceptar deja el ajuste en −110, cambia a la vez semana, compra y cocina, y
+  «Deshacer» lo devuelve todo a como estaba, también tras recargar.
+- Quitar pesajes de una semana: dice cuál se ha quedado corta y no propone calorías.
+- Con dos pestañas: lo apuntado en una aparece en la otra sin recargar.
+- «Borrar datos guardados» avisa de que se pierde el historial de peso.
 
 ## Al tocar el editor del recetario
 

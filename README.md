@@ -28,7 +28,10 @@ la lista de la compra se recalculan solos.
 - **Imprime en PDF**, en A4 horizontal, el menú (un día por hoja), la lista de la
   compra o el plan de cocina, con el lunes de la semana en el nombre del archivo.
 - **Se instala en el móvil** como una app más y funciona sin conexión.
-- **Recuerda dónde lo dejaste**: perfil, opciones, la semana generada con sus
+- **Sigue tu peso**: apuntas el del día, ves la media de cada semana y su cambio, y
+  tras tres semanas con las mismas calorías te dice si conviene moverlas. Solo
+  propone: nada cambia hasta que pulsas el botón, y se puede deshacer.
+- **Recuerda dónde lo dejaste**: perfil, historial de peso, opciones, la semana generada con sus
   bloqueos y las recetas que hayas editado.
 
 ## Cómo se usa
@@ -63,7 +66,7 @@ son las tipografías de Google Fonts; sin conexión funciona igual, con las del
 sistema. El botón **«Borrar datos guardados»**,
 bajo los controles de la semana, lo limpia todo. Si abres la página en otro
 navegador u otro dispositivo empiezas de cero — para llevarte tu recetario usa
-«Copiar recetario» en la sección 05 y pégalo allí.
+«Copiar recetario» en la sección 06 y pégalo allí.
 
 ## Estructura
 
@@ -78,6 +81,7 @@ assets/
   alimentos.js          Tabla de composición por 100 g. La fuente de la verdad.
   recetas.js            Platos y salsas: nombre + ingredientes con sus gramos.
   almacenamiento.js     Guardado en localStorage, aislado del resto.
+  seguimiento.js        Reglas del seguimiento del peso, sin tocar la pantalla.
   app.js                Calculadora, generador, ajuste del día, compra, cocina y editor.
   instalacion.js        Registra sw.js y explica cómo instalarla en iOS.
 tools/
@@ -93,7 +97,7 @@ Los scripts se cargan como scripts clásicos en ese orden, sin módulos ni
 
 Hay dos caminos:
 
-- **En la propia página**, sección 05: editas el JSON y pulsas «Aplicar cambios».
+- **En la propia página**, sección 06: editas el JSON y pulsas «Aplicar cambios».
   El editor rechaza cualquier ingrediente sin gramos o con un alimento que no
   esté en la tabla, así que las macros no pueden desviarse de lo que hay en el plato.
 - **En el código**, en `assets/recetas.js`. Después pasa el comprobador:

@@ -7,11 +7,12 @@ El proyecto se abre a doble clic sobre `index.html`. Eso prohíbe módulos ES y
 clásicos y se comunican por variables globales, cargados en este orden:
 
 ```
-alimentos.js  →  recetas.js  →  almacenamiento.js  →  app.js  →  instalacion.js
+alimentos.js  →  recetas.js  →  almacenamiento.js  →  seguimiento.js  →  app.js  →  instalacion.js
 ```
 
 `alimentos.js` define `ALIMENTOS` (tabla de composición por 100 g),
-`recetas.js` define `RECETAS`, `almacenamiento.js` define `Almacen`.
+`recetas.js` define `RECETAS`, `almacenamiento.js` define `Almacen`
+y `seguimiento.js`, `Seguimiento`.
 `app.js` es el único que toca el DOM, salvo la nota de instalación, que la enseña
 `instalacion.js`.
 
@@ -27,9 +28,10 @@ assets/icono-*.png      La misma marca a sangre, sin transparencia: iOS redondea
 assets/alimentos.js     Tabla de composición. La fuente de la verdad.
 assets/recetas.js       Platos y salsas: nombre + ingredientes con sus gramos.
 assets/almacenamiento.js  localStorage, aislado del resto.
-assets/app.js           Calculadora, generador, render, lista y editor.
+assets/seguimiento.js   Reglas del peso: semanas, ritmo y propuesta. Sin DOM.
+assets/app.js           Calculadora, seguimiento, generador, render, lista y editor.
 assets/instalacion.js   Registro de sw.js y nota de instalación en iOS.
-tools/comprobar.mjs     Valida el recetario y saca las calorías por plato.
+tools/comprobar.mjs     Valida el recetario y prueba el seguimiento y el guardado.
 tools/servidor.mjs      Servidor estático de desarrollo.
 .nojekyll               Le dice a GitHub Pages que sirva los ficheros tal cual.
 ```
@@ -44,7 +46,7 @@ un gramaje recalcula el plato, el día y la compra a la vez.
 La salsa también cuenta: `porcionSalsa(salsa)` reduce el bote a la ración, en
 medios gramos, y de esos gramos salen `macrosRacion(salsa)`, lo que se enseña en
 la semana y lo que se compra. El bote entero solo se ve en la tabla de la sección
-06. Las macros de la ración se suman **al plato y al día**. Ojo con el orden
+07. Las macros de la ración se suman **al plato y al día**. Ojo con el orden
 en `calcularDia()`: el total del día se acumula después de meter la salsa
 en `m`, nunca antes.
 
@@ -71,7 +73,7 @@ un plato o la salsa lo rehace solo. Si ni en el límite cuadra, el aviso lo dice
 ## Batch cooking
 
 `TANDAS` dice qué día se cocina y para cuáles: cambiar la rutina es cambiar esa
-lista (y el texto de la sección 04). `calcularTanda()` suma comidas y cenas desde
+lista (y el texto de la sección 05). `calcularTanda()` suma comidas y cenas desde
 `calcularDia()`, y el campo `cocina` de cada alimento lo coloca en su grupo; sin
 él, el alimento se pone el mismo día. Lo tachado se guarda en `hechos`, un campo
 opcional: la marca lleva los gramos, así que si cambia la cantidad se destacha, y
@@ -102,18 +104,61 @@ copia rota seguiría pidiendo la versión que la arregla.
 En `file://` no hay service worker, y en `localhost` no se registra para no ver
 ficheros viejos al desarrollar. Para probarlo está <http://127.0.0.1:4173>.
 
+## Seguimiento del peso
+
+`seguimiento.js` recibe datos y devuelve conclusiones; no cambia nada. Los pesos
+son `{ 'AAAA-MM-DD': kg }`, así que solo cabe uno por día.
+
+- **Semana válida:** de lunes a domingo, con 4 pesajes o más. Cuenta cuando ha
+  terminado, o el mismo domingo si ya hay pesaje, para decidir antes de cocinar.
+- **Etapa:** los días con las mismas calorías. Empieza otra si el objetivo se
+  aleja 50 kcal o más del inicial; volver atrás el mismo día la recupera.
+- **Decisión (`evaluar()`):** hacen falta 3 semanas válidas y seguidas dentro de la
+  etapa. El ritmo es la media de sus dos cambios. Si falta algo, dice qué.
+
+| Baja por semana | Propuesta |
+| --- | --- |
+| < 0,1 kg, o sube | −200 kcal |
+| 0,1–0,3 | −150 |
+| 0,3–0,4 | esperar; −100 si a las 5 semanas sigue por debajo de 0,4 |
+| 0,4–0,8 | nada |
+| 0,8–1 | esperar; +100 si a las 5 semanas sigue por encima de 0,8 |
+| > 1 | +100, o +150 por encima de 1,25; solo si los dos cambios pasan de 1 |
+
+No resta si la media ya está en el peso objetivo ni si el resultado baja del
+metabolismo basal.
+
+**El ajuste no se aplica dos veces.** El objetivo es la fórmula más
+`seguimiento.ajuste`. Actualizar el peso ya mueve la fórmula, así que al aceptar se
+hacen las dos cosas a la vez y `ajustePara()` guarda solo lo que falta: con 96 → 93 kg
+la fórmula resta 40 y, si tocaban −150, el ajuste es −110.
+
+`pesoPendiente()` avisa de actualizar el perfil si la media se aleja 2 kg, o 0,5 kg
+pasadas 3 semanas. `aplicarCambio()` es la única puerta que cambia peso o calorías
+desde el seguimiento, y guarda lo anterior en `deshacer` hasta el siguiente cambio.
+
+`refrescarObjetivos()` recalcula y repinta sin guardar; `calcularObjetivos()`, además,
+guarda. La primera es la que se usa al leer lo que ha guardado otra pestaña: si
+guardara, las dos se contestarían sin parar.
+
 ## Persistencia
 
 Todo el guardado vive en `assets/almacenamiento.js`, detrás de `Almacen`.
 `app.js` solo llama a `guardar()`, `guardarPronto()` y `restaurar()`.
 
-Se guardan el perfil, las opciones, la semana generada con sus bloqueos y —solo
+Se guardan el perfil, las opciones, el seguimiento del peso, la semana generada con sus bloqueos y —solo
 si difiere del original— el recetario editado. Esa condición es deliberada: quien
 no ha tocado el recetario recibe las recetas nuevas al actualizar la página.
 
 **Si cambias la forma de lo que se guarda, sube `VERSION` en
-`almacenamiento.js`.** Un paquete con versión distinta se descarta entero, que es
-mejor que restaurar un estado a medias. Hay una excepción: la 3, de la prueba de
-dos personas ya retirada, se lee quedándose con la primera; por eso la próxima
-versión será la 4. `semanaValida()` en `app.js` es la otra
+`almacenamiento.js` y añade el paso a `migrar()`.** La actual es la 4, que añadió
+`seguimiento`; se migra desde la 2 y desde la 3, la prueba de dos personas ya
+retirada, de la que queda la primera. Antes de escribir encima, lo que no sea de la
+versión actual se copia tal cual en `menu-semanal-deficit-copia-v2` (o `v3`, o `vx` si
+no se entiende). `borrar()` se lleva también las copias.
+
+Con dos pestañas abiertas, `alCambiarFuera()` hace que la otra lea lo recién guardado;
+sin eso, su siguiente guardado pisaría el historial de peso con uno más viejo.
+
+`semanaValida()` en `app.js` es la otra
 red: descarta una semana guardada cuyos índices ya no existan en el recetario.

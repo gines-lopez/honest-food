@@ -4,7 +4,7 @@ Cada fase tiene que dejar el proyecto **funcionando y pequeño**. Las reglas de
 [CLAUDE.md](../CLAUDE.md) no se negocian por avanzar: sin build, sin
 dependencias y ningún ingrediente sin gramos.
 
-De la fase 3 en adelante esto es un boceto, no un compromiso.
+Las fases 3 y 5 son un boceto, no un compromiso.
 
 ## Fase 1 — Una persona ✅
 
@@ -88,17 +88,26 @@ objetivo de la segunda persona baja de ~1.370 kcal, y ahí el plato se queda sin
 volumen por mucho que cuadren las macros. Ese es el caso que justifica el modo
 separado, y hay que avisarlo claro, no esconderlo.
 
-## Fase 3 — Preferencias y exclusiones ← siguiente
+## Fase 3 — Preferencias y exclusiones ← pendiente
 
-Marcar por persona lo que no se come —alergia, manía, «pescado no»— y que el
-generador lo respete. Con dos personas comiendo del mismo plato deja de ser un
-lujo: si uno no come pescado, el modo conjunto necesita saberlo.
+Marcar lo que no se come —alergia, manía, «pescado no»— y que el generador lo
+respete.
 
-## Fase 4 — Seguimiento y ajuste
+## Fase 4 — Seguimiento y ajuste ✅
 
-Registrar el peso diario, calcular la media semanal y aplicar las reglas de
-ajuste que la sección 06 ya predica. Hoy la app calcula un objetivo y nunca se
-entera de si está funcionando.
+Sección 02: apuntar el peso del día, corregirlo o borrarlo, ver la media de cada
+semana y su cambio, y recibir una propuesta según las reglas de la sección 07. Se hizo
+antes que la fase 3, que no hace falta para esto.
+
+- **Propone, no aplica.** Cambiar calorías mueve la semana, la compra y lo ya
+  cocinado, así que siempre hay un botón, y un «Deshacer» para el último cambio.
+- **Un solo ajuste.** Peso y calorías se aceptan juntos y el total es el de la regla.
+- **Sin datos no hay conclusión.** Tres semanas seguidas con 4 pesajes o más.
+- **Zonas que las reglas no cubrían** (0,3–0,4 y 0,8–1): esperar hasta 5 semanas y
+  entonces mover 100 kcal.
+
+El detalle está en [arquitectura.md](arquitectura.md). No entraron la gráfica ni el
+perímetro de cintura.
 
 ## Fase 5 — Llevarse el plan
 
